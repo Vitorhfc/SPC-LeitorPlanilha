@@ -341,3 +341,16 @@ details.collapsible[open] > summary { margin-bottom: 12px; }
 /* Campos de ordenação (painel da tabela e modal) */
 .sort-fields { margin: 0 0 14px; }
 .viewer-bar select { width: auto; padding: 4px 8px; font-size: 0.85rem; }
+
+/* Spinner de processamento */
+.status-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.status-row .status { margin: 0; }
+.spinner {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: rc-spin 0.7s linear infinite;
+}
+.spinner[hidden] { display: none; }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s; } }
+.field-hint { color: var(--muted); font-size: 0.78rem; min-height: 1em; font-variant-numeric: tabular-nums; }
