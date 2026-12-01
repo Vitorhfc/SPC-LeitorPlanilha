@@ -123,7 +123,6 @@
         <div class="tabs" role="tablist" aria-label="Seções do atendimento">
           <button type="button" class="tab" role="tab" data-tab="cliente" aria-selected="true">Cliente</button>
           <button type="button" class="tab" role="tab" data-tab="roteiro" aria-selected="false">Roteiro</button>
-          <button type="button" class="tab" role="tab" data-tab="pedido" aria-selected="false">Pedido ao setor</button>
           <button type="button" class="tab" role="tab" data-tab="registro" aria-selected="false">Registro</button>
         </div>
         <div class="cl-actions">
@@ -175,53 +174,8 @@
           <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
           <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
         </div>
-        <section class="sim" id="simPanel" aria-label="Simulador de negociação">
-          <h3>Simulador de negociação</h3>
-          <div class="sim-grid">
-            <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
-            <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
-            <div class="sim-card"><span>Valor total atualizado</span><b id="simTot">R$ 0,00</b></div>
-          </div>
-          <div class="sim-ctrl">
-            <div class="field">
-              <label class="check" for="simDiscOn"><input type="checkbox" id="simDiscOn"> Aplicar desconto sobre os juros</label>
-              <div class="sim-row">
-                <input type="range" id="simDiscRange" step="1" aria-label="Percentual de desconto">
-                <input type="number" id="simDiscNum" step="0.5" inputmode="decimal" aria-label="Percentual de desconto (%)">
-                <span>%</span>
-              </div>
-              <small class="field-hint" id="simHint"></small>
-            </div>
-            <div class="field">
-              <label class="lbl" for="simParcelas">Parcelas</label>
-              <select id="simParcelas"></select>
-            </div>
-          </div>
-          <div class="sim-grid">
-            <div class="sim-card"><span>Desconto concedido</span><b id="simDesc">R$ 0,00</b></div>
-            <div class="sim-card"><span>Juros finais</span><b id="simJurFinal">R$ 0,00</b></div>
-            <div class="sim-card"><span>Valor total negociado</span><b id="simTotNeg">R$ 0,00</b></div>
-            <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
-          </div>
-          <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
-        </section>
-        <div id="scriptBody"></div>
-        <p class="copy-msg" id="copyMsg" role="status"></p>
-        <details class="tips">
-          <summary>Dicas para a célula de cobrança</summary>
-          <ul>
-            <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
-            <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
-            <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
-            <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
-            <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
-            <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
-          </ul>
-        </details>
-      </details>
-
-      <details class="panel collapsible" id="requestPanel" open>
-        <summary class="panel-h"><h2>Pedido ao setor</h2></summary>
+      <section class="req-box" id="requestPanel" aria-label="Pedido ao setor">
+        <h3>Pedido ao setor</h3>
         <div class="btns">
           <button type="button" class="btn primary" data-request="PARCELAMENTO">Parcelamento</button>
           <button type="button" class="btn primary" data-request="DESCONTO">Desconto</button>
@@ -270,6 +224,50 @@
         </div>
         <pre class="preview" id="requestPreview" hidden></pre>
         <p class="copy-msg" id="quickMsg" role="status"></p>
+      </section>
+        <section class="sim" id="simPanel" aria-label="Simulador de negociação">
+          <h3>Simulador de negociação</h3>
+          <div class="sim-grid">
+            <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
+            <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
+            <div class="sim-card"><span>Valor total atualizado</span><b id="simTot">R$ 0,00</b></div>
+          </div>
+          <div class="sim-ctrl">
+            <div class="field">
+              <label class="check" for="simDiscOn"><input type="checkbox" id="simDiscOn"> Aplicar desconto sobre os juros</label>
+              <div class="sim-row">
+                <input type="range" id="simDiscRange" step="1" aria-label="Percentual de desconto">
+                <input type="number" id="simDiscNum" step="0.5" inputmode="decimal" aria-label="Percentual de desconto (%)">
+                <span>%</span>
+              </div>
+              <small class="field-hint" id="simHint"></small>
+            </div>
+            <div class="field">
+              <label class="lbl" for="simParcelas">Parcelas</label>
+              <select id="simParcelas"></select>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-card"><span>Desconto concedido</span><b id="simDesc">R$ 0,00</b></div>
+            <div class="sim-card"><span>Juros finais</span><b id="simJurFinal">R$ 0,00</b></div>
+            <div class="sim-card"><span>Valor total negociado</span><b id="simTotNeg">R$ 0,00</b></div>
+            <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
+          </div>
+          <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
+        </section>
+        <div id="scriptBody"></div>
+        <p class="copy-msg" id="copyMsg" role="status"></p>
+        <details class="tips">
+          <summary>Dicas para a célula de cobrança</summary>
+          <ul>
+            <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
+            <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
+            <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
+            <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
+            <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
+            <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
+          </ul>
+        </details>
       </details>
 
       <details class="panel collapsible" id="recordPanel" open>
