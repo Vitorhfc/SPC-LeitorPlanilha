@@ -44,7 +44,7 @@
           <div class="field"><label class="lbl" for="workedMode">Já trabalhados</label><select id="workedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></div>
         </div>
         <textarea id="paste" wrap="off" spellcheck="false" aria-label="Cole aqui as linhas copiadas da planilha" placeholder="Copie as linhas no Google Sheets e cole aqui (Ctrl+V)"></textarea>
-        <p class="status" id="status" role="status"></p>
+        <div class="status-row"><span class="spinner" id="spinner" hidden role="status" aria-label="Processando dados"></span><p class="status" id="status" role="status"></p></div>
         <p class="sub note mt-8">Para importar a planilha inteira, baixe como .xlsx no Google Sheets (Arquivo &gt; Fazer download &gt; Microsoft Excel) e clique em Importar planilha. Também aceita .csv. Colar só as linhas do cliente continua funcionando.</p>
       </details>
       <details class="panel collapsible" id="clientsPanel" open>
@@ -132,8 +132,8 @@
           <div class="request-form" data-request-form="REENVIO" hidden>
             <h3>Dados para reenvio de boleto</h3>
             <div class="fields auto">
-              <div class="field"><label class="lbl" for="reqReenvioNome">Nome social</label><input type="text" id="reqReenvioNome" data-request-field="Nome social" required></div>
-              <div class="field"><label class="lbl" for="reqReenvioEmail">E-mail</label><input type="email" id="reqReenvioEmail" data-request-field="E-mail" required></div>
+              <div class="field"><label class="lbl" for="reqReenvioNome">Nome social</label><input type="text" id="reqReenvioNome" data-request-field="Nome social" data-fill="empresa" required></div>
+              <div class="field"><label class="lbl" for="reqReenvioEmail">E-mail</label><input type="email" id="reqReenvioEmail" data-request-field="E-mail" data-fill="respEmail" required></div>
             </div>
             <button type="button" class="btn primary" data-generate-request="REENVIO">Gerar e copiar mensagem</button>
           </div>
@@ -142,13 +142,13 @@
             <h3>Dados para parcelamento</h3>
             <div class="fields auto">
               <div class="field"><label class="lbl" for="reqParcelamentoEmpresa">Nome da empresa</label><input type="text" id="reqParcelamentoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoCnpj">CNPJ</label><input type="text" id="reqParcelamentoCnpj" data-request-field="CNPJ" data-fill="doc" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoDesconto">Valor do desconto</label><input type="text" id="reqParcelamentoDesconto" data-request-field="Valor do desconto" data-fill="desconto"></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoCnpj">CNPJ</label><input type="text" id="reqParcelamentoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoDesconto">Desconto (%)</label><input type="number" id="reqParcelamentoDesconto" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto"><small class="field-hint" data-discount-hint></small></div>
               <div class="field"><label class="lbl" for="reqParcelamentoParcelas">Quantidade de parcelas</label><input type="number" id="reqParcelamentoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas" required></div>
               <div class="field"><label class="lbl" for="reqParcelamentoVenc">Vencimento do parcelamento</label><input type="date" id="reqParcelamentoVenc" data-request-field="Data de vencimento para o parcelamento" required></div>
               <div class="field"><label class="lbl" for="reqParcelamentoRespNome">Nome do responsável legal</label><input type="text" id="reqParcelamentoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
               <div class="field"><label class="lbl" for="reqParcelamentoRespEmail">E-mail do responsável legal</label><input type="email" id="reqParcelamentoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoRespCpf">CPF do responsável legal</label><input type="text" id="reqParcelamentoRespCpf" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoRespCpf">CPF do responsável legal</label><input type="text" id="reqParcelamentoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
             </div>
             <button type="button" class="btn primary" data-generate-request="PARCELAMENTO">Gerar e copiar mensagem</button>
           </div>
@@ -157,13 +157,13 @@
             <h3>Dados para desconto</h3>
             <div class="fields auto">
               <div class="field"><label class="lbl" for="reqDescontoEmpresa">Nome da empresa</label><input type="text" id="reqDescontoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoCnpj">CNPJ</label><input type="text" id="reqDescontoCnpj" data-request-field="CNPJ" data-fill="doc" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoValor">Valor do desconto</label><input type="text" id="reqDescontoValor" data-request-field="Valor do desconto" data-fill="desconto" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoCnpj">CNPJ</label><input type="text" id="reqDescontoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoValor">Desconto (%)</label><input type="number" id="reqDescontoValor" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto" required><small class="field-hint" data-discount-hint></small></div>
               <div class="field"><label class="lbl" for="reqDescontoParcelas">Quantidade de parcelas</label><input type="number" id="reqDescontoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas"></div>
               <div class="field"><label class="lbl" for="reqDescontoVenc">Vencimento do parcelamento</label><input type="date" id="reqDescontoVenc" data-request-field="Data de vencimento para o parcelamento"></div>
               <div class="field"><label class="lbl" for="reqDescontoRespNome">Nome do responsável legal</label><input type="text" id="reqDescontoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
               <div class="field"><label class="lbl" for="reqDescontoRespEmail">E-mail do responsável legal</label><input type="email" id="reqDescontoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoRespCpf">CPF do responsável legal</label><input type="text" id="reqDescontoRespCpf" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoRespCpf">CPF do responsável legal</label><input type="text" id="reqDescontoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
             </div>
             <button type="button" class="btn primary" data-generate-request="DESCONTO">Gerar e copiar mensagem</button>
           </div>
