@@ -66,7 +66,7 @@ function renderClient() {
   document.querySelectorAll('.js-prev').forEach((b) => (b.disabled = prevIndex() < 0));
   if (!c) {
     const tab = document.querySelector('.main').dataset.tab;
-    if (tab === 'roteiro' || tab === 'pedido') setTab('cliente');
+    if (tab === 'roteiro') setTab('cliente');
     return;
   }
 
