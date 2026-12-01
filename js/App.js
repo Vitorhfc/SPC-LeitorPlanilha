@@ -17,8 +17,8 @@ import {
 } from './queue.js';
 import { initRecords, refreshTime, resetContact, syncContactPerson } from './records.js';
 import { initRequests } from './requests.js';
-import { getScriptPlainText, renderScript } from './scriptBuilder.js';
-import { getStorage, setStorage, state } from './state.js';
+import { getScriptPlainText, initSim, renderScript } from './scriptBuilder.js';
+import { getStorage, resetSim, setStorage, state } from './state.js';
 import { $, brl, daysLate, esc, fmt, hasJuros, money, sumOf } from './utils.js';
 import { buildView, initViewer, syncFilterForm } from './viewer.js';
 
@@ -89,6 +89,7 @@ function selectClient(i) {
   resetContact();
   renderClientList();
   renderClient();
+  resetSim();
   renderScript();
 }
 
@@ -379,6 +380,7 @@ function init() {
   initRecords();
   syncContactPerson();
   initRequests();
+  initSim();
   initCounters();
   initViewer(onFiltersChanged);
 

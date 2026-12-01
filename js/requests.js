@@ -1,5 +1,6 @@
 import { copyText } from './clipboard.js';
 import { state } from './state.js';
+import { prefillRequest } from './scriptBuilder.js';
 import { $, DOC_RE, brl, hasJuros, sumOf } from './utils.js';
 
 const onlyDigits = (v) => v.replace(/\D/g, '');
@@ -47,7 +48,9 @@ function updateDiscountHint(field) {
   } else if (Number.isFinite(pct) && pct > 0) {
     hint.textContent = `= ${brl.format((jur * pct) / 100)} sobre ${brl.format(jur)} de juros`;
   } else {
-    hint.textContent = `20% a 50% = ${brl.format(jur * 0.2)} a ${brl.format(jur * 0.5)}`;
+    const { discMin, discMax } = state.negotiation;
+    const p = (n) => String(n).replace('.', ',');
+    hint.textContent = `${p(discMin)}% a ${p(discMax)}% = ${brl.format((jur * discMin) / 100)} a ${brl.format((jur * discMax) / 100)}`;
   }
 }
 
@@ -114,7 +117,7 @@ function fillRequestForm(form) {
   const inc = c.boletos.filter((b) => b.include);
   const d = form.querySelector('[data-fill="desconto"]');
   if (d) {
-    d.placeholder = hasJuros(inc) ? '20 a 50' : '';
+    d.placeholder = hasJuros(inc) ? `${state.negotiation.discMin} a ${state.negotiation.discMax}` : '';
     updateDiscountHint(d);
   }
 }
@@ -151,6 +154,7 @@ export function initRequests() {
       });
       const activeForm = document.querySelector(`[data-request-form="${kind}"]`);
       if (activeForm) fillRequestForm(activeForm);
+      prefillRequest(kind);
       $('requestPreview').hidden = true;
       $('quickMsg').textContent = '';
       return;
