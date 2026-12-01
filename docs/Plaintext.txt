@@ -1,6 +1,13 @@
-├── index.html
+├── index.html             (estrutura da UI, painéis colapsáveis, filtros e modal)
 ├── css/
-│   └── style.css          (seu arquivo styles.css atual movido para cá)
+│   ├── style.css          (orquestrador de estilos via @import na ordem de cascata)
+│   ├── theme.css          (tokens de design :root e suporte a tema claro/escuro)
+│   ├── base.css           (reset, tipografia, layout macro e controles nativos)
+│   ├── components.css     (componentes reutilizáveis: painéis, botões, tabelas, chips)
+│   ├── modules.css        (seções específicas: clientes, ficha, roteiro, histórico, pins)
+│   ├── viewer.css         (modal virtualizado de visualização da tabela)
+│   ├── filters.css        (painel expansível de filtros e indicador de filtros ativos)
+│   └── utilities.css      (classes utilitárias e @media queries responsivas)
 └── js/
     ├── App.js             (orquestrador principal e inicialização)
     ├── state.js           (estado global centralizado e preferências)
@@ -15,3 +22,4 @@
     ├── records.js         (geração dos registros para controle interno e externo)
     ├── counters.js        (contadores diários, fixação na tela e reset)
     └── viewer.js          (modal virtualizada de visualização da tabela)
+```[cite: 7, 16]

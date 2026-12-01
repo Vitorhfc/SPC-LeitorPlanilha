@@ -67,6 +67,18 @@ function findHistCols(rawLines) {
   return null;
 }
 
+function findGroupCol(rawLines) {
+  for (let i = 0; i < Math.min(rawLines.length, 60); i++) {
+    const cs = rawLines[i]
+      .split('\t')
+      .map((c) => normSearch(c.trim().replace(/^"|"$/g, '')).toUpperCase().replace(/[_\s]+/g, ' '));
+    if (!cs.some((c) => c === 'NOMESOCIAL' || c === 'VENCIMENTO')) continue;
+    const exact = cs.findIndex((c) => c === 'GRUPO CLIENTE');
+    return exact >= 0 ? exact : cs.findIndex((c) => /^GRUPO\b/.test(c));
+  }
+  return -1;
+}
+
 function splitHist(str) {
   const m = {};
   if (!str) return m;
@@ -122,6 +134,7 @@ export function parseSheetText(text) {
   const rawLines = text.split(/\r?\n/);
   const contactCols = findContactCols(rawLines);
   const histCols = findHistCols(rawLines);
+  const groupCol = findGroupCol(rawLines);
 
   rawLines.forEach((line, ln) => {
     const cells = line.split('\t').map((c) => c.trim().replace(/^"|"$/g, '').trim());
@@ -194,6 +207,7 @@ export function parseSheetText(text) {
         name: titleCase(best.name),
         social: cells[best.idx],
         code: '',
+        group: '',
         phone: '',
         email: '',
         boletos: [],
@@ -211,6 +225,7 @@ export function parseSheetText(text) {
     }
 
     if (!cl.code) cl.code = best.code;
+    if (!cl.group && groupCol >= 0 && cells[groupCol]) cl.group = cells[groupCol];
     if (contactCols && di >= 0 && cells[contactCols.s] && cells[contactCols.p]) {
       cl.worked = true;
     }

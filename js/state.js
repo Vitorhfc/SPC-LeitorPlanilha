@@ -11,7 +11,11 @@ export const state = {
   counted: {},
   counterN: 0,
   callsN: 0,
-  pinned: { clients: false, calls: false }
+  pinned: { clients: false, calls: false },
+  // Filtros aplicados (dateFrom/dateTo = AAAAMMDD ou null; list = itens normalizados)
+  filters: { dateFrom: null, dateTo: null, list: [], listCol: 'name', listMode: 'remove' },
+  // Índices de state.clients ocultos pelos filtros (recalculado em computeHidden())
+  filterHidden: new Set()
 };
 
 export function getStorage(key, fallback = null) {

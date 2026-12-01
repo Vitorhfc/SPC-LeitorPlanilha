@@ -52,6 +52,21 @@
   font: 13px/1.4 ui-monospace, Consolas, monospace;
 }
 
+.vf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vf-group .note {
+  margin: 0;
+}
+
+.vf-msg {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
 .vf-actions {
   display: flex;
   flex-basis: 100%;
@@ -61,6 +76,7 @@
 }
 
 .filter-info {
+  margin-top: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -69,5 +85,8 @@
 
 .filter-info[hidden] {
   display: none;
+}
+.filter-info span {
+  flex: 1 1 auto;
 }
 /* #endregion */

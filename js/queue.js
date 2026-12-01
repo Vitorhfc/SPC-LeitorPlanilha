@@ -20,6 +20,106 @@ export const WORKED_OPTIONS = [
   ['hide', 'Ocultar da lista']
 ];
 
+/* #region Filtros de clientes (viewer + fila) */
+const MIN_PARTIAL = 5; // mínimo de caracteres para casar nomes por prefixo (nomes truncados)
+
+export const emptyFilters = () => ({ dateFrom: null, dateTo: null, list: [], listCol: 'name', listMode: 'remove' });
+
+const normKey = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^"|"$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+
+export function parseFilterList(raw) {
+  const seen = new Set();
+  return String(raw || '')
+    .split(/\r?\n/)
+    .map(normKey)
+    .filter((x) => x && !seen.has(x) && seen.add(x));
+}
+
+// 'AAAA-MM-DD' (input type=date) -> AAAAMMDD
+export function dateInputNum(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : null;
+}
+
+function lastContactNum(c) {
+  let best = null;
+  (c.hist || []).forEach((h) => {
+    if (!h.date) return;
+    const y = h.date.y < 100 ? 2000 + h.date.y : h.date.y;
+    const n = y * 10000 + h.date.m * 100 + h.date.d;
+    if (best === null || n > best) best = n;
+  });
+  return best;
+}
+
+function colValue(c, col) {
+  return normKey(col === 'code' ? c.code : col === 'group' ? c.group : c.name);
+}
+
+function itemMatches(col, val, item) {
+  if (!val) return false;
+  if (val === item) return true;
+  if (col === 'code') return /^\d+$/.test(val) && /^\d+$/.test(item) && Number(val) === Number(item);
+  if (col === 'group') return false;
+  const [s, l] = val.length <= item.length ? [val, item] : [item, val];
+  return s.length >= MIN_PARTIAL && l.startsWith(s);
+}
+
+export function filtersActive() {
+  const f = state.filters;
+  return f.dateFrom != null || f.dateTo != null || f.list.length > 0;
+}
+
+export function clearFilters() {
+  state.filters = emptyFilters();
+}
+
+// Recalcula state.filterHidden. Retorna estatísticas para mensagens de status.
+export function computeHidden() {
+  const f = state.filters;
+  const hasDate = f.dateFrom != null || f.dateTo != null;
+  const hasList = f.list.length > 0;
+  const hidden = new Set();
+  const stats = { hidden: 0, unmatched: 0, noGroup: false };
+  const used = new Array(f.list.length).fill(false);
+
+  if (hasList && f.listCol === 'group') stats.noGroup = !state.clients.some((c) => c.group);
+
+  state.clients.forEach((c, i) => {
+    if (hasDate) {
+      const n = lastContactNum(c);
+      if (n != null && (f.dateFrom == null || n >= f.dateFrom) && (f.dateTo == null || n <= f.dateTo)) {
+        hidden.add(i);
+        if (!hasList) return;
+      }
+    }
+    if (hasList) {
+      const val = colValue(c, f.listCol);
+      let inList = false;
+      f.list.forEach((item, k) => {
+        if (itemMatches(f.listCol, val, item)) {
+          inList = true;
+          used[k] = true;
+        }
+      });
+      if (f.listMode === 'keep' ? !inList : inList) hidden.add(i);
+    }
+  });
+
+  state.filterHidden = hidden;
+  stats.hidden = hidden.size;
+  stats.unmatched = used.filter((u) => !u).length;
+  return stats;
+}
+/* #endregion */
+
 export const SORTS = {
   sheet: { key: null },
   oldest: { dir: 1, key: (c) => (c.boletos.length ? dateNum(c.boletos[0]) : null) },
@@ -45,7 +145,7 @@ function cmpKeys(x, y, dir) {
 
 export function computeOrder(keep = state.sel) {
   const s = SORTS[state.sortBy] || SORTS.sheet;
-  let idx = state.clients.map((_, i) => i);
+  let idx = state.clients.map((_, i) => i).filter((i) => !state.filterHidden.has(i));
 
   if (s.key) {
     idx.sort((a, b) => cmpKeys(s.key(state.clients[a]), s.key(state.clients[b]), s.dir) || a - b);
@@ -109,9 +209,16 @@ export function renderClientList() {
   $('clients').innerHTML = items.join('');
   $('clientSearchEmpty').hidden = !(state.clients.length > 0 && items.length === 0);
 
-  const hiddenN = state.workedMode === 'hide' ? state.clients.length - state.ord.length : 0;
+  const byFilter = state.filterHidden.size;
+  const hiddenN =
+    state.workedMode === 'hide' ? Math.max(0, state.clients.length - byFilter - state.ord.length) : 0;
   $('hiddenInfo').hidden = hiddenN === 0;
   if (hiddenN) {
     $('hiddenInfo').textContent = `${hiddenN} ${hiddenN === 1 ? 'cliente já trabalhado oculto da lista.' : 'clientes já trabalhados ocultos da lista.'}`;
   }
+
+  $('filterInfo').hidden = !filtersActive();
+  $('filterInfoText').textContent = byFilter
+    ? `${byFilter} ${byFilter === 1 ? 'cliente oculto' : 'clientes ocultos'} pelos filtros.`
+    : 'Filtros ativos, mas nenhum cliente foi ocultado.';
 }

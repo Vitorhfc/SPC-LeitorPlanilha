@@ -57,6 +57,7 @@
         </summary>
         <ul class="clients" id="clients"></ul>
         <p class="status" id="hiddenInfo" hidden></p>
+        <div class="status filter-info" id="filterInfo" hidden><span id="filterInfoText"></span><button type="button" class="btn sm" id="filterClear">Limpar filtros</button></div>
         <p class="status" id="clientSearchEmpty" hidden>Nenhum cliente encontrado para essa busca.</p>
       </details>
     </section>
@@ -268,6 +269,36 @@
       <label for="vWorkedMode">Já trabalhados <select id="vWorkedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></label>
       <label for="vOnlyIgn"><input type="checkbox" id="vOnlyIgn"> Só ignoradas</label>
       <label for="vShowBlank"><input type="checkbox" id="vShowBlank"> Mostrar linhas vazias</label>
+      <button type="button" class="btn sm" id="vFiltersToggle" aria-expanded="false" aria-controls="vFilters">Filtros</button>
+    </div>
+    <div class="viewer-filters" id="vFilters" hidden>
+      <fieldset class="vf-group">
+        <legend>Ocultar já contatados por período</legend>
+        <div class="vf-row">
+          <label for="vDateFrom">De <input type="date" id="vDateFrom"></label>
+          <label for="vDateTo">Até <input type="date" id="vDateTo"></label>
+        </div>
+        <p class="sub note">Oculta o cliente cujo último contato no histórico cair dentro do período (inclusive).</p>
+      </fieldset>
+      <fieldset class="vf-group vf-list">
+        <legend>Filtrar por lista</legend>
+        <div class="vf-row">
+          <label for="vListCol">Coluna de referência
+            <select id="vListCol"><option value="name">NOMESOCIAL</option><option value="code">CÓDIGO CLIENTE</option><option value="group">GRUPO CLIENTE</option></select>
+          </label>
+          <label for="vListMode">Modo de ação
+            <select id="vListMode"><option value="remove">Remover da tabela</option><option value="keep">Manter somente eles</option></select>
+          </label>
+        </div>
+        <label for="vList">Lista (um item por linha)
+          <textarea id="vList" spellcheck="false" wrap="off" placeholder="JHONATA RODRIGUES DE SOUZ&#10;12345&#10;GRUPO A"></textarea>
+        </label>
+      </fieldset>
+      <div class="vf-actions">
+        <button type="button" class="btn primary" id="vFilterApply">Aplicar</button>
+        <button type="button" class="btn" id="vFilterClear">Limpar filtros</button>
+        <span class="status vf-msg" id="vFilterMsg" role="status"></span>
+      </div>
     </div>
     <div class="vgrid" id="vgrid" tabindex="0" aria-label="Linhas importadas">
       <div class="vhead" id="vhead"></div>

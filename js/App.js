@@ -7,6 +7,8 @@ import {
   SORT_OPTIONS,
   SORTS,
   WORKED_OPTIONS,
+  clearFilters,
+  computeHidden,
   computeOrder,
   firstInOrder,
   nextIndex,
@@ -18,7 +20,7 @@ import { initRequests } from './requests.js';
 import { getScriptPlainText, renderScript } from './scriptBuilder.js';
 import { getStorage, setStorage, state } from './state.js';
 import { $, brl, daysLate, esc, fmt, hasJuros, money, sumOf } from './utils.js';
-import { buildView, initViewer } from './viewer.js';
+import { buildView, initViewer, syncFilterForm } from './viewer.js';
 
 function renderTotals() {
   const c = state.clients[state.sel];
@@ -36,8 +38,15 @@ function renderTotals() {
 }
 
 function renderClient() {
-  const c = state.clients[state.sel];
-  $('emptyState').hidden = !!c;
+  const hiddenByFilter = state.filterHidden.has(state.sel);
+  const c = hiddenByFilter ? null : state.clients[state.sel];
+  const empty = $('emptyState');
+  if (!empty.dataset.def) empty.dataset.def = empty.textContent;
+  empty.textContent = hiddenByFilter
+    ? 'Todos os clientes estão ocultos pelos filtros ativos. Ajuste ou limpe os filtros.'
+    : empty.dataset.def;
+  $('histPanel').hidden = hiddenByFilter;
+  empty.hidden = !!c;
   $('clientBody').hidden = !c;
   $('scriptPanel').hidden = !c;
   $('requestPanel').hidden = !c;
@@ -104,6 +113,31 @@ function prevClient() {
   $('clientPanel').scrollIntoView({ block: 'start' });
 }
 
+// Recalcula ocultos/fila após aplicar ou limpar filtros, preservando o cliente atual quando possível.
+function onFiltersChanged() {
+  const stats = computeHidden();
+  state.navHistory = state.navHistory.filter((i) => !state.filterHidden.has(i));
+  computeOrder();
+
+  let moved = false;
+  if (state.filterHidden.has(state.sel)) {
+    state.sel = firstInOrder();
+    computeOrder();
+    state.histOpen = false;
+    moved = true;
+  }
+
+  if (moved && state.ord.length) {
+    selectClient(state.sel);
+  } else {
+    renderClientList();
+    renderClient();
+    renderScript();
+  }
+  syncFilterForm(stats);
+  if (!$('viewer').hidden) buildView();
+}
+
 function doParse() {
   const prevKey = state.clients[state.sel] ? state.clients[state.sel].key : null;
   const res = parseSheetText($('paste').value);
@@ -116,11 +150,12 @@ function doParse() {
   $('clientSearch').disabled = state.clients.length === 0;
   if (!state.clients.length) $('clientSearch').value = '';
 
+  const filterStats = computeHidden();
   const idx = state.clients.findIndex((c) => c.key === prevKey);
   state.navHistory = [];
   state.histOpen = false;
 
-  if (idx >= 0) {
+  if (idx >= 0 && !state.filterHidden.has(idx)) {
     state.sel = idx;
     computeOrder();
   } else {
@@ -138,6 +173,7 @@ function doParse() {
   renderClientList();
   renderClient();
   renderScript();
+  syncFilterForm(filterStats);
 }
 
 function withBusy(fn) {
@@ -259,6 +295,10 @@ function bindEvents() {
   });
 
   $('clientSearch').addEventListener('input', renderClientList);
+  $('filterClear').addEventListener('click', () => {
+    clearFilters();
+    onFiltersChanged();
+  });
   $('clients').addEventListener('click', (e) => {
     const b = e.target.closest('.client');
     if (b) selectClient(+b.getAttribute('data-i'));
@@ -340,7 +380,7 @@ function init() {
   syncContactPerson();
   initRequests();
   initCounters();
-  initViewer();
+  initViewer(onFiltersChanged);
 
   initImporter((tsv, fileName, where) => {
     $('paste').value = tsv;

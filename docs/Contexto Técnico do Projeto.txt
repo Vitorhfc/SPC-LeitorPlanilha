@@ -26,7 +26,7 @@ Plaintext
     ├── clipboard.js       # Cópia para área de transferência (navigator.clipboard + fallback) e feedbacks
     ├── parser.js          # Motor de interpretação de texto TSV (colado ou importado) em clientes/boletos
     ├── importer.js        # Leitura de arquivos .xlsx/.xlsm/.xls (SheetJS) e .csv/.tsv/.txt
-    ├── queue.js           # Ordenação, filtros de "já trabalhados", busca e navegação (anterior/próximo)
+    ├── queue.js           # Ordenação, filtros avançados, filtros de "já trabalhados", busca e navegação
     ├── history.js         # Agrupamento de contatos iguais e renderização do histórico da planilha
     ├── scriptBuilder.js   # Geração dinâmica do roteiro de ligação (HTML e texto plano) e cálculos de juros
     ├── requests.js        # Formulários e gerador de mensagens para WhatsApp (Parcelamento, Desconto, Reenvio)
@@ -51,7 +51,11 @@ state = {
   counted: {},      // Mapa { [client.key]: true } para evitar contagem duplicada ao avançar cliente
   counterN: 0,      // Contador de clientes trabalhados
   callsN: 0,        // Contador de ligações feitas
-  pinned: { clients: false, calls: false } // Estado das bolhas flutuantes fixadas na tela
+  pinned: { clients: false, calls: false }, // Estado das bolhas flutuantes fixadas na tela
+  filters: { dateFrom: null, dateTo: null, list: [], listCol: 'name', listMode: 'remove' },
+  // dateFrom/dateTo usam AAAAMMDD; listMode é 'remove' ou 'keep'
+  // listCol pode ser 'name', 'code' ou 'group'
+  filterHidden: new Set() // Índices de state.clients ocultos pelos filtros ativos
 }
 Estrutura de um objeto Client (gerado em parser.js):
 JavaScript
@@ -62,6 +66,7 @@ JavaScript
   name: string,       // Nome em Title Case
   social: string,     // Texto bruto original da célula do nome/documento na planilha
   code: string,       // Código numérico do cliente (3 a 7 dígitos), se encontrado
+  group: string,      // Valor da coluna GRUPO CLIENTE, usado pelos filtros de lista
   phone: string,      // Telefone detectado na linha
   email: string,      // E-mail detectado na linha
   nm: string,         // Primeiro nome em Title Case (usado na saudação do roteiro)
@@ -100,9 +105,12 @@ Entrada de Dados (importer.js -> parser.js -> App.js):
 - O usuário cola linhas no #paste ou importa arquivo via #fileInput.
 - importer.js converte .xlsx (buscando abas com cabeçalho NOMESOCIAL ou VENCIMENTO) ou .csv em texto delimitado por \t (TSV) e injeta no #paste.
 - App.js (doParse) chama parseSheetText(), que identifica cabeçalhos dinamicamente, agrupa linhas pelo key do cliente, extrai valores monetários (titulo, juros, valor), datas e histórico pipe-delimited (1) ... | 2) ...).
+- parser.js também detecta GRUPO CLIENTE (ou um cabeçalho iniciado por "GRUPO") e preserva o valor em Client.group para os filtros avançados.
 
 Fila e Navegação (queue.js):
 - computeOrder() popula state.ord aplicando SORTS[state.sortBy] e state.workedMode.
+- computeHidden() combina filtros de período do último contato e lista por NOMESOCIAL, código ou GRUPO CLIENTE; mode remove oculta itens encontrados e mode keep mantém somente os encontrados.
+- Os filtros avançados ficam no modal #viewer, ocultam clientes da fila e da visualização da tabela, exibem contadores de itens ocultos/não encontrados e são reaplicados ao limpar, alterar a planilha ou mudar a ordenação.
 - nextClient() em App.js marca cur.worked = true, chama registerClientProgress() (counters.js), empilha em state.navHistory e seleciona nextIndex().
 
 Atendimento e Roteiro (scriptBuilder.js & history.js):
@@ -128,6 +136,8 @@ Todas as chaves usam o prefixo rc-:
 - rc-ligacoes-on / rc-ligacoes-n: estado e valor do contador de ligações
 - rc-fixados: JSON { clients: boolean, calls: boolean }
 
+Filtros avançados não são persistidos no localStorage: state.filters e state.filterHidden existem apenas na sessão atual da página e são recalculados a partir da planilha carregada.
+
 6. Mapa de Decisão: Qual arquivo pedir ao usuário?
 Antes de propor alterações de código, identifique o escopo da tarefa e solicite apenas os arquivos correspondentes:
 
@@ -139,6 +149,8 @@ Antes de propor alterações de código, identifique o escopo da tarefa e solici
 - Alterar colunas/formato de saída TSV para as planilhas de controle interno/externo ou regra de "Repetir último contato": js/records.js.
 - Alterar critérios de ordenação, busca de clientes ou lógica de "Próximo/Anterior": js/queue.js e js/App.js.
 - Alterar modal "Ver tabela" (cores, colunas fixas, filtros de linhas ignoradas): js/viewer.js e css/viewer.css.
+- Alterar filtros avançados da tabela/fila (data do último contato ou lista por nome/código/grupo):
+  js/viewer.js, js/queue.js, js/App.js e css/filters.css.
 - Alterar painel de filtros do modal ou aviso de filtros ativos: js/viewer.js, js/queue.js e css/filters.css.
 - Alterar contadores diários ou bolhas flutuantes fixadas: js/counters.js (e css/modules.css se envolver visual).
 - Alterar cores, tokens ou tema escuro: css/theme.css.

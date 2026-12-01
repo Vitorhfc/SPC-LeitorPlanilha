@@ -1,3 +1,4 @@
+import { clearFilters, dateInputNum, filtersActive, parseFilterList } from './queue.js';
 import { state } from './state.js';
 import { $, esc } from './utils.js';
 
@@ -11,6 +12,7 @@ let headNames = [];
 let lastFocus = null;
 let vTick = false;
 let vpos = {};
+let onFiltersChange = () => {};
 
 const hueOf = (ci) => Math.round((ci * 137.508) % 360);
 
@@ -84,11 +86,16 @@ function updateViewerSummary() {
     else if (L.st === 'ign') ign++;
     else blank++;
   });
-  const hiddenN = state.workedMode === 'hide' ? state.clients.length - state.ord.length : 0;
+  const byFilter = state.filterHidden.size;
+  const hiddenN =
+    state.workedMode === 'hide' ? Math.max(0, state.clients.length - byFilter - state.ord.length) : 0;
   const hiddenMsg = hiddenN
     ? ` · ${hiddenN} ${hiddenN === 1 ? 'cliente trabalhado oculto' : 'clientes trabalhados ocultos'}`
     : '';
-  $('viewerSummary').textContent = `${state.lastLines.length} linhas no total · ${ok} lidas em ${state.clients.length} clientes · ${ign} ignoradas · ${blank} vazias${hiddenMsg}`;
+  const filterMsg = byFilter
+    ? ` · ${byFilter} ${byFilter === 1 ? 'cliente oculto' : 'clientes ocultos'} por filtro`
+    : '';
+  $('viewerSummary').textContent = `${state.lastLines.length} linhas no total · ${ok} lidas em ${state.clients.length} clientes · ${ign} ignoradas · ${blank} vazias${hiddenMsg}${filterMsg}`;
 }
 
 export function buildView() {
@@ -101,7 +108,11 @@ export function buildView() {
   });
 
   let src = state.lastLines;
-  if (state.sortBy !== 'sheet' || state.workedMode !== 'mixed') {
+  if (state.sortBy === 'sheet' && state.workedMode === 'mixed') {
+    if (state.filterHidden.size) {
+      src = src.filter((L) => L.st !== 'ok' || !state.filterHidden.has(L.ci));
+    }
+  } else {
     const oks = [];
     const rest = [];
     state.lastLines.forEach((L) => {
@@ -134,6 +145,48 @@ export function buildView() {
   renderViewer();
 }
 
+// Reflete state.filters/estatísticas no painel de filtros (botão, campos e mensagem).
+export function syncFilterForm(stats = null) {
+  const active = filtersActive();
+  $('vFiltersToggle').textContent = active ? 'Filtros (ativos)' : 'Filtros';
+  if (!active) {
+    $('vDateFrom').value = '';
+    $('vDateTo').value = '';
+    $('vList').value = '';
+    $('vListCol').value = 'name';
+    $('vListMode').value = 'remove';
+    $('vFilterMsg').textContent = '';
+    return;
+  }
+  const n = state.filterHidden.size;
+  const parts = [`${n} de ${state.clients.length} ${state.clients.length === 1 ? 'cliente oculto' : 'clientes ocultos'}`];
+  if (stats && state.filters.list.length) {
+    if (stats.noGroup) {
+      parts.push('nenhum cliente tem GRUPO CLIENTE (inclua o cabeçalho ao colar a planilha)');
+    } else if (stats.unmatched) {
+      parts.push(`${stats.unmatched} ${stats.unmatched === 1 ? 'item da lista não encontrou' : 'itens da lista não encontraram'} cliente`);
+    }
+  }
+  $('vFilterMsg').textContent = parts.join(' · ');
+}
+
+function applyFilterForm() {
+  const from = dateInputNum($('vDateFrom').value);
+  const to = dateInputNum($('vDateTo').value);
+  if (from != null && to != null && from > to) {
+    $('vFilterMsg').textContent = 'A data "De" é posterior à data "Até".';
+    return;
+  }
+  state.filters = {
+    dateFrom: from,
+    dateTo: to,
+    list: parseFilterList($('vList').value),
+    listCol: $('vListCol').value,
+    listMode: $('vListMode').value
+  };
+  onFiltersChange();
+}
+
 function openViewer() {
   if (!state.lastLines.length) return;
   lastFocus = document.activeElement;
@@ -148,8 +201,20 @@ function closeViewer() {
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
-export function initViewer() {
+export function initViewer(onChange) {
+  if (onChange) onFiltersChange = onChange;
   $('btnView').addEventListener('click', openViewer);
+  $('vFiltersToggle').addEventListener('click', () => {
+    const open = $('vFilters').hidden;
+    $('vFilters').hidden = !open;
+    $('vFiltersToggle').setAttribute('aria-expanded', String(open));
+    renderViewer();
+  });
+  $('vFilterApply').addEventListener('click', applyFilterForm);
+  $('vFilterClear').addEventListener('click', () => {
+    clearFilters();
+    onFiltersChange();
+  });
   $('viewerClose').addEventListener('click', closeViewer);
   $('viewer').addEventListener('click', (e) => {
     if (e.target === $('viewer')) closeViewer();
