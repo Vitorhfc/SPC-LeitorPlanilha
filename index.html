@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roteiro de Cobrança</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Roteiro de Cobrança</h1>
+      <p class="sub">Cole as linhas da planilha, escolha o cliente e o roteiro de ligação da Paraná Clínicas sai com nome, vencimentos e e-mail preenchidos.</p>
+    </div>
+    <div class="settings">
+      <div class="field"><label class="lbl" for="agent">Atendente</label><input type="text" id="agent" autocomplete="off" placeholder="Seu nome"></div>
+      <div class="toggles">
+        <label class="check" for="withNF"><input type="checkbox" id="withNF" checked> Mostrar nº da nota</label>
+        <label class="check" for="skipWorked"><input type="checkbox" id="skipWorked"> Pular clientes já trabalhados</label>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="btnTheme" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="side" aria-label="Dados da planilha">
+      <details class="panel collapsible" id="sheetPanel" open>
+        <summary class="panel-h"><h2>Tabela da planilha</h2></summary>
+        <div class="btns mb-12">
+          <button type="button" class="btn" id="btnView" disabled>Ver tabela</button>
+          <button type="button" class="btn" id="btnImport">Importar planilha</button>
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" hidden>
+          <button type="button" class="btn" id="btnClear">Limpar</button>
+        </div>
+        <div class="fields auto sort-fields">
+          <div class="field"><label class="lbl" for="sortBy">Ordenar clientes</label><select id="sortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></div>
+          <div class="field"><label class="lbl" for="workedMode">Já trabalhados</label><select id="workedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></div>
+        </div>
+        <textarea id="paste" wrap="off" spellcheck="false" aria-label="Cole aqui as linhas copiadas da planilha" placeholder="Copie as linhas no Google Sheets e cole aqui (Ctrl+V)"></textarea>
+        <p class="status" id="status" role="status"></p>
+        <p class="sub note mt-8">Para importar a planilha inteira, baixe como .xlsx no Google Sheets (Arquivo &gt; Fazer download &gt; Microsoft Excel) e clique em Importar planilha. Também aceita .csv. Colar só as linhas do cliente continua funcionando.</p>
+      </details>
+      <details class="panel collapsible" id="clientsPanel" open>
+        <summary class="panel-h">
+          <h2>Clientes</h2>
+          <div class="client-search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="clientSearch" placeholder="Pesquisar cliente..." aria-label="Pesquisar cliente" autocomplete="off" disabled>
+          </div>
+        </summary>
+        <ul class="clients" id="clients"></ul>
+        <p class="status" id="hiddenInfo" hidden></p>
+        <p class="status" id="clientSearchEmpty" hidden>Nenhum cliente encontrado para essa busca.</p>
+      </details>
+    </section>
+
+    <section class="main" aria-label="Roteiro">
+      <details class="panel collapsible" id="clientPanel" open>
+        <summary class="panel-h"><h2>Cliente selecionado</h2></summary>
+        <p class="empty" id="emptyState" hidden>Cole as linhas da planilha acima para começar. Cada linha precisa ter o nome do cliente (com CNPJ ou CPF antes do nome, quando houver) e a data de vencimento do boleto.</p>
+        <div id="clientBody">
+          <div class="cl-head"><h2 id="cName"></h2><span class="chip done" id="cWorked" hidden>Já trabalhado</span><span class="doc" id="cDoc"></span><span class="doc" id="cPos"></span><span class="cl-actions"><button type="button" class="btn js-prev">Cliente anterior</button><button type="button" class="btn primary js-next">Próximo cliente</button></span></div>
+          <div class="fields">
+            <div class="field"><label class="lbl" for="nm">Como chamar o cliente</label><input type="text" id="nm" autocomplete="off"></div>
+            <div class="field"><label class="lbl" for="em">E-mail na base</label><input type="text" id="em" autocomplete="off"></div>
+            <div class="field">
+              <div class="lbl-row"><label class="lbl" for="ph">Telefone</label><span class="copy-msg" id="phoneMsg" role="status"></span></div>
+              <div class="inline">
+                <input type="text" id="ph" autocomplete="off">
+                <button type="button" class="icon-btn" id="copyPhoneDdd" title="Copiar telefone com DDD" aria-label="Copiar telefone com DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(4.8 4.8) scale(0.6)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g><path d="M4 6c-1.5 3.5-1.5 8.5 0 12"/><path d="M20 6c1.5 3.5 1.5 8.5 0 12"/></svg></button>
+                <button type="button" class="icon-btn" id="copyPhone" title="Copiar telefone sem DDD" aria-label="Copiar telefone sem DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th><span class="sr">Incluir</span></th><th>Vencimento</th><th>Tipo</th><th>Nota</th><th class="num">Título</th><th class="num">Juros</th><th class="num">Atualizado</th><th>Situação</th></tr></thead>
+              <tbody id="boletos"></tbody>
+            </table>
+          </div>
+          <p class="totals" id="totals"></p>
+        </div>
+      </details>
+
+      <details class="panel collapsible" id="histPanel" open>
+        <summary class="panel-h">
+          <h2>Histórico de contatos</h2>
+          <span class="doc" id="histCount"></span>
+        </summary>
+        <div id="histLast"></div>
+        <div class="btns mt-12"><button type="button" class="btn primary" id="histRepeat" hidden>Repetir último contato</button><button type="button" class="btn" id="histToggle" aria-expanded="false" aria-controls="histAll">Ver todo o histórico</button></div>
+        <div id="histAll" hidden></div>
+      </details>
+
+      <details class="panel collapsible" id="scriptPanel" open>
+        <summary class="panel-h"><h2>Roteiro de ligação</h2></summary>
+        <div class="btns right mb-12">
+          <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
+          <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
+        </div>
+        <div id="scriptBody"></div>
+        <p class="copy-msg" id="copyMsg" role="status"></p>
+        <details class="tips">
+          <summary>Dicas para a célula de cobrança</summary>
+          <ul>
+            <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
+            <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
+            <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
+            <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
+            <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
+            <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
+          </ul>
+        </details>
+      </details>
+
+      <details class="panel collapsible" id="requestPanel" open>
+        <summary class="panel-h"><h2>Pedido ao setor</h2></summary>
+        <div class="btns">
+          <button type="button" class="btn primary" data-request="PARCELAMENTO">Parcelamento</button>
+          <button type="button" class="btn primary" data-request="DESCONTO">Desconto</button>
+          <button type="button" class="btn primary" data-request="REENVIO">Reenvio de boleto</button>
+        </div>
+
+        <div id="requestForms" class="mt-14">
+          <div class="request-form" data-request-form="REENVIO" hidden>
+            <h3>Dados para reenvio de boleto</h3>
+            <div class="fields auto">
+              <div class="field"><label class="lbl" for="reqReenvioNome">Nome social</label><input type="text" id="reqReenvioNome" data-request-field="Nome social" required></div>
+              <div class="field"><label class="lbl" for="reqReenvioEmail">E-mail</label><input type="email" id="reqReenvioEmail" data-request-field="E-mail" required></div>
+            </div>
+            <button type="button" class="btn primary" data-generate-request="REENVIO">Gerar e copiar mensagem</button>
+          </div>
+
+          <div class="request-form" data-request-form="PARCELAMENTO" hidden>
+            <h3>Dados para parcelamento</h3>
+            <div class="fields auto">
+              <div class="field"><label class="lbl" for="reqParcelamentoEmpresa">Nome da empresa</label><input type="text" id="reqParcelamentoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoCnpj">CNPJ</label><input type="text" id="reqParcelamentoCnpj" data-request-field="CNPJ" data-fill="doc" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoDesconto">Valor do desconto</label><input type="text" id="reqParcelamentoDesconto" data-request-field="Valor do desconto" data-fill="desconto"></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoParcelas">Quantidade de parcelas</label><input type="number" id="reqParcelamentoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoVenc">Vencimento do parcelamento</label><input type="date" id="reqParcelamentoVenc" data-request-field="Data de vencimento para o parcelamento" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoRespNome">Nome do responsável legal</label><input type="text" id="reqParcelamentoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoRespEmail">E-mail do responsável legal</label><input type="email" id="reqParcelamentoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
+              <div class="field"><label class="lbl" for="reqParcelamentoRespCpf">CPF do responsável legal</label><input type="text" id="reqParcelamentoRespCpf" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+            </div>
+            <button type="button" class="btn primary" data-generate-request="PARCELAMENTO">Gerar e copiar mensagem</button>
+          </div>
+
+          <div class="request-form" data-request-form="DESCONTO" hidden>
+            <h3>Dados para desconto</h3>
+            <div class="fields auto">
+              <div class="field"><label class="lbl" for="reqDescontoEmpresa">Nome da empresa</label><input type="text" id="reqDescontoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoCnpj">CNPJ</label><input type="text" id="reqDescontoCnpj" data-request-field="CNPJ" data-fill="doc" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoValor">Valor do desconto</label><input type="text" id="reqDescontoValor" data-request-field="Valor do desconto" data-fill="desconto" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoParcelas">Quantidade de parcelas</label><input type="number" id="reqDescontoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas"></div>
+              <div class="field"><label class="lbl" for="reqDescontoVenc">Vencimento do parcelamento</label><input type="date" id="reqDescontoVenc" data-request-field="Data de vencimento para o parcelamento"></div>
+              <div class="field"><label class="lbl" for="reqDescontoRespNome">Nome do responsável legal</label><input type="text" id="reqDescontoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoRespEmail">E-mail do responsável legal</label><input type="email" id="reqDescontoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
+              <div class="field"><label class="lbl" for="reqDescontoRespCpf">CPF do responsável legal</label><input type="text" id="reqDescontoRespCpf" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+            </div>
+            <button type="button" class="btn primary" data-generate-request="DESCONTO">Gerar e copiar mensagem</button>
+          </div>
+        </div>
+        <pre class="preview" id="requestPreview" hidden></pre>
+        <p class="copy-msg" id="quickMsg" role="status"></p>
+      </details>
+
+      <details class="panel collapsible" id="recordPanel" open>
+        <summary class="panel-h">
+          <h2>Gerar registros de contato</h2>
+          <span class="doc">Controle externo + controle interno</span>
+        </summary>
+        <p class="sub mb-14">Preencha o resultado da ligação. O sistema monta as linhas para as duas planilhas, usando o cliente selecionado e os boletos marcados acima.</p>
+        <div class="fields">
+          <div class="field"><label class="lbl" for="contactDate">Data do contato</label><input type="date" id="contactDate"></div>
+          <div class="field"><label class="lbl" for="contactTime">Hora do contato</label><input type="text" id="contactTime" placeholder="HH:MM"></div>
+          <div class="field"><label class="lbl" for="contactSuccess">Sucesso no contato?</label><select id="contactSuccess"><option>NÃO</option><option>SIM</option></select></div>
+          <div class="field"><label class="lbl" for="contactPerson">Pessoa de contato</label><input type="text" id="contactPerson" autocomplete="off"></div>
+          <div class="field"><label class="lbl" for="contactSituation">Situação (controle externo)</label><select id="contactSituation"><option>CONTATO NÃO EFETIVO</option><option>CONTATO EFETIVO</option></select></div>
+          <div class="field"><label class="lbl" for="contactObservation">Observação</label><input type="text" id="contactObservation" list="observationOptions" value="CAIXA POSTAL"><datalist id="observationOptions"><option value="CAIXA POSTAL"><option value="TELEFONE INCORRETO"><option value="LIGAÇÃO MUDA"><option value="DESLIGOU A LIGAÇÃO"><option value="NEGOCIAÇÃO"><option value="ACEITE"></datalist></div>
+          <div class="field span-all"><label class="lbl" for="contactTreatment">Tratativa</label><select id="contactTreatment"><option value="">(sem tratativa)</option><option>1 - RESPONSÁVEL INFORMA QUE O PAGAMENTO JÁ FOI REALIZADO.</option><option>2 - RESPONSÁVEL INFORMA QUE O PAGAMENTO IRÁ SER REALIZADO.</option><option>3 - RESPONSÁVEL INFORMA QUE O PAGAMENTO NÃO SERÁ REALIZADO.</option><option>4 - TELEFONE INCORRETO, NÃO CONHECE O CONTATO.</option><option>5 - TELEFONE INCORRETO, NÚMERO DESCONHECIDO.</option><option>6 - REENVIO DE BOLETO ATUALIZADO.</option><option>7 - INFORMA NOVO TELEFONE PARA CONTATO.</option><option>8 - SOLICITAÇÃO DE DESCONTO</option><option>9 - SOLICITAÇÃO DE PARCELAMENTO</option></select></div>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="generateRecords">Gerar conteúdo das duas tabelas</button>
+        </div>
+        <p class="status" id="recordStatus" role="status"></p>
+        <div class="blk">
+          <h3>Controle externo — colunas finais</h3>
+          <textarea id="internalOutput" class="preview out" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
+          <div class="btns mt-12"><button type="button" class="btn copy" id="copyInternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar linha(s) externa(s)</button></div>
+        </div>
+        <div class="blk">
+          <h3>Controle interno</h3>
+          <textarea id="externalOutput" class="preview out out-sm" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
+          <div class="btns mt-12"><button type="button" class="btn copy" id="copyExternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar registro interno</button></div>
+        </div>
+        <div class="nav-bar" role="group" aria-label="Navegação entre clientes">
+          <button type="button" class="btn js-prev">&larr; Cliente anterior</button>
+          <button type="button" class="btn primary js-next">Próximo cliente &rarr;</button>
+        </div>
+      </details>
+
+      <details class="panel collapsible" id="counterPanel" open>
+        <summary class="panel-h">
+          <h2>Contadores</h2>
+          <span class="doc">Salvos neste navegador</span>
+        </summary>
+        <div class="counters">
+          <div class="cnt" id="cntClients">
+            <button type="button" class="icon-btn pin-btn" data-pin="clients" title="Fixar na tela" aria-label="Fixar contador de clientes na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+            <label class="check" for="useCounter"><input type="checkbox" id="useCounter"> Clientes trabalhados</label>
+            <p class="cnt-off" id="clientsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="clientsBody" hidden>
+              <div class="cnt-val"><b id="counterVal">0</b><span>clientes contatados</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="clientSub" aria-label="Remover um cliente">−1</button>
+                <button type="button" class="btn sm" id="counterReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="clientAdd">+1 cliente</button>
+              </div>
+            </div>
+          </div>
+          <div class="cnt" id="cntCalls">
+            <button type="button" class="icon-btn pin-btn" data-pin="calls" title="Fixar na tela" aria-label="Fixar contador de ligações na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+            <label class="check" for="useCalls"><input type="checkbox" id="useCalls"> Ligações</label>
+            <p class="cnt-off" id="callsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="callsBody" hidden>
+              <div class="cnt-val"><b id="callsVal">0</b><span>ligações feitas</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="callSub" aria-label="Remover uma ligação">−1</button>
+                <button type="button" class="btn sm" id="callsReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="callAdd">+1 ligação</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btns right mt-12"><button type="button" class="btn" id="resetAll" title="Zera clientes e ligações. Use ao começar um novo dia.">Zerar tudo</button></div>
+        <p class="sub note mt-12">Cada “Próximo cliente” soma 1 cliente e 1 ligação (uma vez por cliente). Para nova tentativa no mesmo cliente, use “+1 ligação”.</p>
+      </details>
+    </section>
+  </div>
+</div>
+
+<div class="pins" id="pins" aria-label="Contadores fixados">
+  <button type="button" class="bubble" data-bubble="clients" hidden title="Clientes contatados. Ir para os contadores" aria-label="Clientes contatados. Ir para os contadores"><b>0</b><i class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></i></button>
+  <button type="button" class="bubble" data-bubble="calls" hidden title="Ligações feitas. Ir para os contadores" aria-label="Ligações feitas. Ir para os contadores"><b>0</b><i class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></i></button>
+</div>
+
+<div class="overlay" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+  <div class="viewer">
+    <div class="viewer-h">
+      <div>
+        <h2 id="viewerTitle">Tabela importada</h2>
+        <p class="sub" id="viewerSummary"></p>
+      </div>
+      <button type="button" class="btn" id="viewerClose">Fechar</button>
+    </div>
+    <div class="viewer-bar">
+      <span class="legend"><i class="sw sw-ok"></i> Cada cor é um cliente. A linha escura separa um cliente do outro. Nome e vencimento lidos ficam em negrito e sublinhado.</span>
+      <span class="legend"><i class="sw sw-ign"></i> Linha ignorada</span>
+      <label for="vSortBy">Ordenar clientes <select id="vSortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></label>
+      <label for="vWorkedMode">Já trabalhados <select id="vWorkedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></label>
+      <label for="vOnlyIgn"><input type="checkbox" id="vOnlyIgn"> Só ignoradas</label>
+      <label for="vShowBlank"><input type="checkbox" id="vShowBlank"> Mostrar linhas vazias</label>
+    </div>
+    <div class="vgrid" id="vgrid" tabindex="0" aria-label="Linhas importadas">
+      <div class="vhead" id="vhead"></div>
+      <div class="vspace" id="vspace"><div class="vrows" id="vrows"></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module" src="js/App.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+├── index.html
+├── css/
+│   └── style.css          (seu arquivo styles.css atual movido para cá)
+└── js/
+    ├── App.js             (orquestrador principal e inicialização)
+    ├── state.js           (estado global centralizado e preferências)
+    ├── utils.js           (formatação, regex, sanitização e datas)
+    ├── clipboard.js       (cópia para área de transferência e feedbacks)
+    ├── parser.js          (leitura e interpretação das linhas da planilha)
+    ├── importer.js        (importação de arquivos .xlsx, .csv e .tsv)
+    ├── queue.js           (ordenação, filtros e navegação entre clientes)
+    ├── history.js         (agrupamento e renderização do histórico de contatos)
+    ├── scriptBuilder.js   (montagem e renderização do roteiro de ligação)
+    ├── requests.js        (formulários e geração de pedidos ao setor)
+    ├── records.js         (geração dos registros para controle interno e externo)
+    ├── counters.js        (contadores diários, fixação na tela e reset)
+    └── viewer.js          (modal virtualizada de visualização da tabela)
