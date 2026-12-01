@@ -161,7 +161,6 @@
 
 .main:not([data-tab="cliente"]) :is(#clientPanel, #histPanel) { display: none; }
 .main:not([data-tab="roteiro"]) #scriptPanel { display: none; }
-.main:not([data-tab="pedido"]) #requestPanel { display: none; }
 .main:not([data-tab="registro"]) #recordPanel { display: none; }
 
 /* Registro: duas saídas lado a lado */
@@ -182,3 +181,8 @@
 .side .cnt .check { font-size: 0.82rem; }
 #paste { height: 110px; }
 /* #endregion */
+
+/* Pedido ao setor dentro do Roteiro, acima do simulador */
+.req-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+.req-box > h3 { margin-bottom: 12px; }
+.req-box .request-form { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
