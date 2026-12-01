@@ -140,6 +140,22 @@ function doParse() {
   renderScript();
 }
 
+function withBusy(fn) {
+  const sp = $('spinner');
+  sp.hidden = false;
+  $('status').textContent = 'Processando dados…';
+  // Dois frames: garante que o spinner seja pintado antes do parse (síncrono) travar a thread.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      try {
+        fn();
+      } finally {
+        sp.hidden = true;
+      }
+    }, 0)
+  );
+}
+
 function initThemeAndCollapsibles() {
   const root = document.documentElement;
   const savedTheme = getStorage('rc-tema');
@@ -234,7 +250,7 @@ function phoneDigits() {
 }
 
 function bindEvents() {
-  $('paste').addEventListener('input', doParse);
+  $('paste').addEventListener('input', () => withBusy(doParse));
   $('btnClear').addEventListener('click', () => {
     $('paste').value = '';
     $('clientSearch').value = '';
@@ -331,9 +347,11 @@ function init() {
     state.clients = [];
     state.sel = 0;
     $('clientSearch').value = '';
-    doParse();
-    resetContact();
-    $('status').textContent = `Importado: ${fileName}${where} · ${$('status').textContent}`;
+    withBusy(() => {
+      doParse();
+      resetContact();
+      $('status').textContent = `Importado: ${fileName}${where} · ${$('status').textContent}`;
+    });
   });
 
   bindEvents();
