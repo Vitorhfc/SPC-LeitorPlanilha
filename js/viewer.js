@@ -13,6 +13,8 @@ let lastFocus = null;
 let vTick = false;
 let vpos = {};
 let onFiltersChange = () => {};
+let onPickClient = () => {};
+let searchTimer = null;
 
 const hueOf = (ci) => Math.round((ci * 137.508) % 360);
 
@@ -52,7 +54,9 @@ function rowHtml(L, prev) {
     whoTitle = who;
   }
 
-  let html = `<div class="vrow ${L.st}${brk}"${style}><div class="vc ln">${L.n}</div><div class="vc who" title="${esc(whoTitle)}">${esc(who)}</div>`;
+  const cur = L.st === 'ok' && L.ci === state.sel ? ' cur' : '';
+  const dci = L.st === 'ok' ? ` data-ci="${L.ci}"` : '';
+  let html = `<div class="vrow ${L.st}${brk}${cur}"${style}${dci}><div class="vc ln">${L.n}</div><div class="vc who" title="${esc(whoTitle)}">${esc(who)}</div>`;
   for (let i = 0; i < L.cells.length; i++) {
     const c = L.cells[i];
     const cls = `vc${i === L.nameIdx ? ' k' : ''}${i === L.dateIdx ? ' d' : ''}`;
@@ -77,6 +81,10 @@ function renderViewer() {
   $('vrows').innerHTML = html;
 }
 
+const nf = (n) => n.toLocaleString('pt-BR');
+const chip = (n, label, cls = '') => `<span class="vchip${cls ? ` ${cls}` : ''}"><b>${nf(n)}</b> ${label}</span>`;
+const plural = (n, one, many) => (n === 1 ? one : many);
+
 function updateViewerSummary() {
   let ok = 0;
   let ign = 0;
@@ -89,13 +97,33 @@ function updateViewerSummary() {
   const byFilter = state.filterHidden.size;
   const hiddenN =
     state.workedMode === 'hide' ? Math.max(0, state.clients.length - byFilter - state.ord.length) : 0;
-  const hiddenMsg = hiddenN
-    ? ` · ${hiddenN} ${hiddenN === 1 ? 'cliente trabalhado oculto' : 'clientes trabalhados ocultos'}`
-    : '';
-  const filterMsg = byFilter
-    ? ` · ${byFilter} ${byFilter === 1 ? 'cliente oculto' : 'clientes ocultos'} por filtro`
-    : '';
-  $('viewerSummary').textContent = `${state.lastLines.length} linhas no total · ${ok} lidas em ${state.clients.length} clientes · ${ign} ignoradas · ${blank} vazias${hiddenMsg}${filterMsg}`;
+
+  const parts = [
+    chip(view.length, `de ${nf(state.lastLines.length)} ${plural(state.lastLines.length, 'linha', 'linhas')} exibidas`),
+    chip(state.clients.length, plural(state.clients.length, 'cliente', 'clientes')),
+    chip(ok, plural(ok, 'linha lida', 'linhas lidas'))
+  ];
+  if (ign) parts.push(chip(ign, plural(ign, 'ignorada', 'ignoradas'), 'warn'));
+  if (blank) parts.push(chip(blank, plural(blank, 'vazia', 'vazias')));
+  if (hiddenN) parts.push(chip(hiddenN, plural(hiddenN, 'trabalhado oculto', 'trabalhados ocultos'), 'accent'));
+  if (byFilter) parts.push(chip(byFilter, `${plural(byFilter, 'oculto', 'ocultos')} por filtro`, 'accent'));
+  $('viewerSummary').innerHTML = parts.join('');
+}
+
+// Busca: um cliente que bate (nome/doc/código/razão) mostra todas as suas linhas; senão compara o texto da linha.
+function matchesQuery(L, q, memo) {
+  if (L.st === 'blank') return false;
+  if (L.st === 'ok') {
+    let hit = memo[L.ci];
+    if (hit === undefined) {
+      const c = state.clients[L.ci];
+      hit = `${c.name || ''} ${c.doc || ''} ${c.code || ''} ${c.social || ''}`.toLowerCase().includes(q);
+      memo[L.ci] = hit;
+    }
+    if (hit) return true;
+  }
+  if (L._s === undefined) L._s = L.cells.join(' ').toLowerCase();
+  return L._s.includes(q);
 }
 
 export function buildView() {
@@ -128,6 +156,12 @@ export function buildView() {
     return onlyIgn ? L.st === 'ign' : true;
   });
 
+  const q = $('vSearch').value.trim().toLowerCase();
+  if (q) {
+    const memo = {};
+    view = view.filter((L) => matchesQuery(L, q, memo));
+  }
+
   updateViewerSummary();
 
   const totalW = LN_W + WHO_W + state.lastCols * COL_W;
@@ -148,7 +182,11 @@ export function buildView() {
 // Reflete state.filters/estatísticas no painel de filtros (botão, campos e mensagem).
 export function syncFilterForm(stats = null) {
   const active = filtersActive();
-  $('vFiltersToggle').textContent = active ? 'Filtros (ativos)' : 'Filtros';
+  const f = state.filters;
+  const kinds = (f.dateFrom != null || f.dateTo != null ? 1 : 0) + (f.list && f.list.length ? 1 : 0);
+  const tgl = $('vFiltersToggle');
+  tgl.innerHTML = active && kinds ? `Filtros <span class="vbadge">${kinds}</span>` : 'Filtros';
+  tgl.classList.toggle('is-on', active);
   if (!active) {
     $('vDateFrom').value = '';
     $('vDateTo').value = '';
@@ -187,12 +225,22 @@ function applyFilterForm() {
   onFiltersChange();
 }
 
+function goToCurrent() {
+  const i = view.findIndex((L) => L.st === 'ok' && L.ci === state.sel);
+  if (i < 0) return false;
+  $('vgrid').scrollTop = Math.max(0, i * ROW_H - ROW_H * 3);
+  renderViewer();
+  return true;
+}
+
 function openViewer() {
   if (!state.lastLines.length) return;
   lastFocus = document.activeElement;
   headNames = findHeader(state.lastLines);
   $('viewer').hidden = false;
+  $('vSearch').value = '';
   buildView();
+  goToCurrent();
   $('viewerClose').focus();
 }
 
@@ -201,8 +249,9 @@ function closeViewer() {
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
-export function initViewer(onChange) {
+export function initViewer(onChange, onPick) {
   if (onChange) onFiltersChange = onChange;
+  if (onPick) onPickClient = onPick;
   $('btnView').addEventListener('click', openViewer);
   $('vFiltersToggle').addEventListener('click', () => {
     const open = $('vFilters').hidden;
@@ -221,6 +270,18 @@ export function initViewer(onChange) {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('viewer').hidden) closeViewer();
+  });
+  $('vSearch').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(buildView, 150);
+  });
+  $('vGoCur').addEventListener('click', goToCurrent);
+  $('vrows').addEventListener('dblclick', (e) => {
+    const row = e.target.closest('.vrow[data-ci]');
+    if (!row) return;
+    const ci = +row.getAttribute('data-ci');
+    closeViewer();
+    onPickClient(ci);
   });
   $('vOnlyIgn').addEventListener('change', buildView);
   $('vShowBlank').addEventListener('change', buildView);

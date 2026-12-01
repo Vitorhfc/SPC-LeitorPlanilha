@@ -12,16 +12,28 @@
 <body>
 <div class="page">
   <header class="top">
-    <div>
+    <div class="brand">
       <h1>Roteiro de Cobrança</h1>
-      <p class="sub">Cole as linhas da planilha, escolha o cliente e o roteiro de ligação da Paraná Clínicas sai com nome, vencimentos e e-mail preenchidos.</p>
+      <p class="sub">Importe a planilha, escolha o cliente e o roteiro sai preenchido.</p>
     </div>
     <div class="settings">
       <div class="field"><label class="lbl" for="agent">Atendente</label><input type="text" id="agent" autocomplete="off" placeholder="Seu nome"></div>
-      <div class="toggles">
-        <label class="check" for="withNF"><input type="checkbox" id="withNF" checked> Mostrar nº da nota</label>
-        <label class="check" for="skipWorked"><input type="checkbox" id="skipWorked"> Pular clientes já trabalhados</label>
-      </div>
+      <details class="pop" id="settingsPop">
+        <summary class="icon-btn" title="Preferências e regras de negociação" aria-label="Preferências e regras de negociação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></summary>
+        <div class="pop-body">
+          <h3>Preferências</h3>
+          <div class="toggles">
+            <label class="check" for="withNF"><input type="checkbox" id="withNF" checked> Mostrar nº da nota</label>
+            <label class="check" for="skipWorked"><input type="checkbox" id="skipWorked"> Pular clientes já trabalhados</label>
+          </div>
+          <h3>Regras de negociação</h3>
+          <div class="neg-settings" role="group" aria-label="Regras de negociação">
+            <div class="field"><label class="lbl" for="cfgDiscMin">Desc. mín. (%)</label><input type="number" id="cfgDiscMin" min="0" max="100" step="any" inputmode="decimal"></div>
+            <div class="field"><label class="lbl" for="cfgDiscMax">Desc. máx. (%)</label><input type="number" id="cfgDiscMax" min="0" max="100" step="any" inputmode="decimal"></div>
+            <div class="field"><label class="lbl" for="cfgMaxParc">Máx. parcelas</label><input type="number" id="cfgMaxParc" min="1" max="60" step="1" inputmode="numeric"></div>
+          </div>
+        </div>
+      </details>
       <button type="button" class="icon-btn theme-btn" id="btnTheme" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -31,22 +43,25 @@
 
   <div class="layout">
     <section class="side" aria-label="Dados da planilha">
-      <details class="panel collapsible" id="sheetPanel" open>
-        <summary class="panel-h"><h2>Tabela da planilha</h2></summary>
-        <div class="btns mb-12">
+      <div class="sheet-top">
+        <div class="sheetbar" role="group" aria-label="Ações da planilha">
           <button type="button" class="btn" id="btnView" disabled>Ver tabela</button>
-          <button type="button" class="btn" id="btnImport">Importar planilha</button>
-          <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" hidden>
+          <button type="button" class="btn" id="btnImport">Importar</button>
           <button type="button" class="btn" id="btnClear">Limpar</button>
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" hidden>
         </div>
-        <div class="fields auto sort-fields">
-          <div class="field"><label class="lbl" for="sortBy">Ordenar clientes</label><select id="sortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></div>
-          <div class="field"><label class="lbl" for="workedMode">Já trabalhados</label><select id="workedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></div>
-        </div>
-        <textarea id="paste" wrap="off" spellcheck="false" aria-label="Cole aqui as linhas copiadas da planilha" placeholder="Copie as linhas no Google Sheets e cole aqui (Ctrl+V)"></textarea>
         <div class="status-row"><span class="spinner" id="spinner" hidden role="status" aria-label="Processando dados"></span><p class="status" id="status" role="status"></p></div>
-        <p class="sub note mt-8">Para importar a planilha inteira, baixe como .xlsx no Google Sheets (Arquivo &gt; Fazer download &gt; Microsoft Excel) e clique em Importar planilha. Também aceita .csv. Colar só as linhas do cliente continua funcionando.</p>
+      </div>
+
+      <details class="panel collapsible" id="sheetPanel" open>
+        <summary class="panel-h"><h2>Colar da planilha</h2></summary>
+        <textarea id="paste" wrap="off" spellcheck="false" aria-label="Cole aqui as linhas copiadas da planilha" placeholder="Copie as linhas no Google Sheets e cole aqui (Ctrl+V)"></textarea>
+        <details class="tips">
+          <summary>Como importar a planilha inteira</summary>
+          <p class="sub note mt-8">Baixe como .xlsx no Google Sheets (Arquivo &gt; Fazer download &gt; Microsoft Excel) e clique em Importar. Também aceita .csv. Colar só as linhas do cliente continua funcionando.</p>
+        </details>
       </details>
+
       <details class="panel collapsible" id="clientsPanel" open>
         <summary class="panel-h">
           <h2>Clientes</h2>
@@ -55,19 +70,73 @@
             <input type="search" id="clientSearch" placeholder="Pesquisar cliente..." aria-label="Pesquisar cliente" autocomplete="off" disabled>
           </div>
         </summary>
+        <div class="fields auto sort-fields">
+          <div class="field"><label class="lbl" for="sortBy">Ordenar</label><select id="sortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></div>
+          <div class="field"><label class="lbl" for="workedMode">Já trabalhados</label><select id="workedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></div>
+        </div>
         <ul class="clients" id="clients"></ul>
         <p class="status" id="hiddenInfo" hidden></p>
         <div class="status filter-info" id="filterInfo" hidden><span id="filterInfoText"></span><button type="button" class="btn sm" id="filterClear">Limpar filtros</button></div>
         <p class="status" id="clientSearchEmpty" hidden>Nenhum cliente encontrado para essa busca.</p>
       </details>
+
+      <details class="panel collapsible" id="counterPanel" open>
+        <summary class="panel-h">
+          <h2>Contadores</h2>
+          <span class="doc">Salvos neste navegador</span>
+        </summary>
+        <div class="counters">
+          <div class="cnt" id="cntClients">
+            <button type="button" class="icon-btn pin-btn" data-pin="clients" title="Fixar na tela" aria-label="Fixar contador de clientes na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+            <label class="check" for="useCounter"><input type="checkbox" id="useCounter"> Clientes trabalhados</label>
+            <p class="cnt-off" id="clientsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="clientsBody" hidden>
+              <div class="cnt-val"><b id="counterVal">0</b><span>clientes contatados</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="clientSub" aria-label="Remover um cliente">−1</button>
+                <button type="button" class="btn sm" id="counterReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="clientAdd">+1 cliente</button>
+              </div>
+            </div>
+          </div>
+          <div class="cnt" id="cntCalls">
+            <button type="button" class="icon-btn pin-btn" data-pin="calls" title="Fixar na tela" aria-label="Fixar contador de ligações na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+            <label class="check" for="useCalls"><input type="checkbox" id="useCalls"> Ligações</label>
+            <p class="cnt-off" id="callsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="callsBody" hidden>
+              <div class="cnt-val"><b id="callsVal">0</b><span>ligações feitas</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="callSub" aria-label="Remover uma ligação">−1</button>
+                <button type="button" class="btn sm" id="callsReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="callAdd">+1 ligação</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btns right mt-12"><button type="button" class="btn" id="resetAll" title="Zera clientes e ligações. Use ao começar um novo dia.">Zerar tudo</button></div>
+        <p class="sub note mt-12">Cada “Próximo cliente” soma 1 cliente e 1 ligação (uma vez por cliente). Para nova tentativa no mesmo cliente, use “+1 ligação”.</p>
+      </details>
     </section>
 
-    <section class="main" aria-label="Roteiro">
+    <section class="main" aria-label="Roteiro" data-tab="cliente">
+      <div class="workbar">
+        <div class="tabs" role="tablist" aria-label="Seções do atendimento">
+          <button type="button" class="tab" role="tab" data-tab="cliente" aria-selected="true">Cliente</button>
+          <button type="button" class="tab" role="tab" data-tab="roteiro" aria-selected="false">Roteiro</button>
+          <button type="button" class="tab" role="tab" data-tab="pedido" aria-selected="false">Pedido ao setor</button>
+          <button type="button" class="tab" role="tab" data-tab="registro" aria-selected="false">Registro</button>
+        </div>
+        <div class="cl-actions">
+          <button type="button" class="btn js-prev">&larr; Anterior</button>
+          <button type="button" class="btn primary js-next">Próximo cliente &rarr;</button>
+        </div>
+      </div>
+
       <details class="panel collapsible" id="clientPanel" open>
         <summary class="panel-h"><h2>Cliente selecionado</h2></summary>
-        <p class="empty" id="emptyState" hidden>Cole as linhas da planilha acima para começar. Cada linha precisa ter o nome do cliente (com CNPJ ou CPF antes do nome, quando houver) e a data de vencimento do boleto.</p>
+        <p class="empty" id="emptyState" hidden>Cole ou importe a planilha para começar. Cada linha precisa ter o nome do cliente (com CNPJ ou CPF antes do nome, quando houver) e a data de vencimento do boleto.</p>
         <div id="clientBody">
-          <div class="cl-head"><h2 id="cName"></h2><span class="chip done" id="cWorked" hidden>Já trabalhado</span><span class="doc" id="cDoc"></span><span class="doc" id="cPos"></span><span class="cl-actions"><button type="button" class="btn js-prev">Cliente anterior</button><button type="button" class="btn primary js-next">Próximo cliente</button></span></div>
+          <div class="cl-head"><h2 id="cName"></h2><span class="chip done" id="cWorked" hidden>Já trabalhado</span><span class="doc" id="cDoc"></span><span class="doc" id="cPos"></span></div>
           <div class="fields">
             <div class="field"><label class="lbl" for="nm">Como chamar o cliente</label><input type="text" id="nm" autocomplete="off"></div>
             <div class="field"><label class="lbl" for="em">E-mail na base</label><input type="text" id="em" autocomplete="off"></div>
@@ -106,6 +175,36 @@
           <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
           <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
         </div>
+        <section class="sim" id="simPanel" aria-label="Simulador de negociação">
+          <h3>Simulador de negociação</h3>
+          <div class="sim-grid">
+            <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
+            <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
+            <div class="sim-card"><span>Valor total atualizado</span><b id="simTot">R$ 0,00</b></div>
+          </div>
+          <div class="sim-ctrl">
+            <div class="field">
+              <label class="check" for="simDiscOn"><input type="checkbox" id="simDiscOn"> Aplicar desconto sobre os juros</label>
+              <div class="sim-row">
+                <input type="range" id="simDiscRange" step="1" aria-label="Percentual de desconto">
+                <input type="number" id="simDiscNum" step="0.5" inputmode="decimal" aria-label="Percentual de desconto (%)">
+                <span>%</span>
+              </div>
+              <small class="field-hint" id="simHint"></small>
+            </div>
+            <div class="field">
+              <label class="lbl" for="simParcelas">Parcelas</label>
+              <select id="simParcelas"></select>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-card"><span>Desconto concedido</span><b id="simDesc">R$ 0,00</b></div>
+            <div class="sim-card"><span>Juros finais</span><b id="simJurFinal">R$ 0,00</b></div>
+            <div class="sim-card"><span>Valor total negociado</span><b id="simTotNeg">R$ 0,00</b></div>
+            <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
+          </div>
+          <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
+        </section>
         <div id="scriptBody"></div>
         <p class="copy-msg" id="copyMsg" role="status"></p>
         <details class="tips">
@@ -192,6 +291,7 @@
           <button type="button" class="btn primary" id="generateRecords">Gerar conteúdo das duas tabelas</button>
         </div>
         <p class="status" id="recordStatus" role="status"></p>
+        <div class="out-grid">
         <div class="blk">
           <h3>Controle externo — colunas finais</h3>
           <textarea id="internalOutput" class="preview out" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
@@ -202,47 +302,7 @@
           <textarea id="externalOutput" class="preview out out-sm" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
           <div class="btns mt-12"><button type="button" class="btn copy" id="copyExternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar registro interno</button></div>
         </div>
-        <div class="nav-bar" role="group" aria-label="Navegação entre clientes">
-          <button type="button" class="btn js-prev">&larr; Cliente anterior</button>
-          <button type="button" class="btn primary js-next">Próximo cliente &rarr;</button>
         </div>
-      </details>
-
-      <details class="panel collapsible" id="counterPanel" open>
-        <summary class="panel-h">
-          <h2>Contadores</h2>
-          <span class="doc">Salvos neste navegador</span>
-        </summary>
-        <div class="counters">
-          <div class="cnt" id="cntClients">
-            <button type="button" class="icon-btn pin-btn" data-pin="clients" title="Fixar na tela" aria-label="Fixar contador de clientes na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
-            <label class="check" for="useCounter"><input type="checkbox" id="useCounter"> Clientes trabalhados</label>
-            <p class="cnt-off" id="clientsOff">Desativado. Marque para começar a registrar.</p>
-            <div class="cnt-body" id="clientsBody" hidden>
-              <div class="cnt-val"><b id="counterVal">0</b><span>clientes contatados</span></div>
-              <div class="btns">
-                <button type="button" class="btn sm" id="clientSub" aria-label="Remover um cliente">−1</button>
-                <button type="button" class="btn sm" id="counterReset">Zerar</button>
-                <button type="button" class="btn sm primary" id="clientAdd">+1 cliente</button>
-              </div>
-            </div>
-          </div>
-          <div class="cnt" id="cntCalls">
-            <button type="button" class="icon-btn pin-btn" data-pin="calls" title="Fixar na tela" aria-label="Fixar contador de ligações na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
-            <label class="check" for="useCalls"><input type="checkbox" id="useCalls"> Ligações</label>
-            <p class="cnt-off" id="callsOff">Desativado. Marque para começar a registrar.</p>
-            <div class="cnt-body" id="callsBody" hidden>
-              <div class="cnt-val"><b id="callsVal">0</b><span>ligações feitas</span></div>
-              <div class="btns">
-                <button type="button" class="btn sm" id="callSub" aria-label="Remover uma ligação">−1</button>
-                <button type="button" class="btn sm" id="callsReset">Zerar</button>
-                <button type="button" class="btn sm primary" id="callAdd">+1 ligação</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="btns right mt-12"><button type="button" class="btn" id="resetAll" title="Zera clientes e ligações. Use ao começar um novo dia.">Zerar tudo</button></div>
-        <p class="sub note mt-12">Cada “Próximo cliente” soma 1 cliente e 1 ligação (uma vez por cliente). Para nova tentativa no mesmo cliente, use “+1 ligação”.</p>
       </details>
     </section>
   </div>
@@ -256,53 +316,67 @@
 <div class="overlay" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
   <div class="viewer">
     <div class="viewer-h">
-      <div>
+      <div class="vh-main">
         <h2 id="viewerTitle">Tabela importada</h2>
-        <p class="sub" id="viewerSummary"></p>
+        <div class="vstats" id="viewerSummary" aria-live="polite"></div>
       </div>
       <button type="button" class="btn" id="viewerClose">Fechar</button>
     </div>
     <div class="viewer-bar">
-      <span class="legend"><i class="sw sw-ok"></i> Cada cor é um cliente. A linha escura separa um cliente do outro. Nome e vencimento lidos ficam em negrito e sublinhado.</span>
-      <span class="legend"><i class="sw sw-ign"></i> Linha ignorada</span>
-      <label for="vSortBy">Ordenar clientes <select id="vSortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></label>
-      <label for="vWorkedMode">Já trabalhados <select id="vWorkedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></label>
-      <label for="vOnlyIgn"><input type="checkbox" id="vOnlyIgn"> Só ignoradas</label>
-      <label for="vShowBlank"><input type="checkbox" id="vShowBlank"> Mostrar linhas vazias</label>
-      <button type="button" class="btn sm" id="vFiltersToggle" aria-expanded="false" aria-controls="vFilters">Filtros</button>
-    </div>
-    <div class="viewer-filters" id="vFilters" hidden>
-      <fieldset class="vf-group">
-        <legend>Ocultar já contatados por período</legend>
-        <div class="vf-row">
-          <label for="vDateFrom">De <input type="date" id="vDateFrom"></label>
-          <label for="vDateTo">Até <input type="date" id="vDateTo"></label>
-        </div>
-        <p class="sub note">Oculta o cliente cujo último contato no histórico cair dentro do período (inclusive).</p>
-      </fieldset>
-      <fieldset class="vf-group vf-list">
-        <legend>Filtrar por lista</legend>
-        <div class="vf-row">
-          <label for="vListCol">Coluna de referência
-            <select id="vListCol"><option value="name">NOMESOCIAL</option><option value="code">CÓDIGO CLIENTE</option><option value="group">GRUPO CLIENTE</option></select>
-          </label>
-          <label for="vListMode">Modo de ação
-            <select id="vListMode"><option value="remove">Remover da tabela</option><option value="keep">Manter somente eles</option></select>
-          </label>
-        </div>
-        <label for="vList">Lista (um item por linha)
-          <textarea id="vList" spellcheck="false" wrap="off" placeholder="JHONATA RODRIGUES DE SOUZ&#10;12345&#10;GRUPO A"></textarea>
-        </label>
-      </fieldset>
-      <div class="vf-actions">
-        <button type="button" class="btn primary" id="vFilterApply">Aplicar</button>
-        <button type="button" class="btn" id="vFilterClear">Limpar filtros</button>
-        <span class="status vf-msg" id="vFilterMsg" role="status"></span>
+      <div class="client-search-wrap vb-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="vSearch" placeholder="Buscar cliente, CNPJ, nota..." aria-label="Buscar na tabela" autocomplete="off">
+      </div>
+      <label class="vb-field" for="vSortBy"><span>Ordenar</span><select id="vSortBy" class="js-sort" aria-label="Ordenar a lista de clientes"></select></label>
+      <label class="vb-field" for="vWorkedMode"><span>Já trabalhados</span><select id="vWorkedMode" class="js-worked" aria-label="Como tratar clientes já trabalhados na ordenação"></select></label>
+      <div class="vb-checks">
+        <label for="vOnlyIgn"><input type="checkbox" id="vOnlyIgn"> Só ignoradas</label>
+        <label for="vShowBlank"><input type="checkbox" id="vShowBlank"> Linhas vazias</label>
+      </div>
+      <div class="vb-end">
+        <button type="button" class="btn sm" id="vGoCur" title="Rolar até o cliente selecionado na tela principal">Ir ao cliente atual</button>
+        <button type="button" class="btn sm" id="vFiltersToggle" aria-expanded="false" aria-controls="vFilters">Filtros</button>
       </div>
     </div>
-    <div class="vgrid" id="vgrid" tabindex="0" aria-label="Linhas importadas">
-      <div class="vhead" id="vhead"></div>
-      <div class="vspace" id="vspace"><div class="vrows" id="vrows"></div></div>
+    <div class="viewer-body">
+      <aside class="viewer-filters" id="vFilters" aria-label="Filtros da tabela" hidden>
+        <fieldset class="vf-group">
+          <legend>Ocultar já contatados por período</legend>
+          <div class="vf-row">
+            <label for="vDateFrom">De <input type="date" id="vDateFrom"></label>
+            <label for="vDateTo">Até <input type="date" id="vDateTo"></label>
+          </div>
+          <p class="sub note">Oculta o cliente cujo último contato no histórico cair dentro do período (inclusive).</p>
+        </fieldset>
+        <fieldset class="vf-group vf-list">
+          <legend>Filtrar por lista</legend>
+          <div class="vf-row stack">
+            <label for="vListCol">Coluna de referência
+              <select id="vListCol"><option value="name">NOMESOCIAL</option><option value="code">CÓDIGO CLIENTE</option><option value="group">GRUPO CLIENTE</option></select>
+            </label>
+            <label for="vListMode">Modo de ação
+              <select id="vListMode"><option value="remove">Remover da tabela</option><option value="keep">Manter somente eles</option></select>
+            </label>
+          </div>
+          <label for="vList">Lista (um item por linha)
+            <textarea id="vList" spellcheck="false" wrap="off" placeholder="JHONATA RODRIGUES DE SOUZ&#10;12345&#10;GRUPO A"></textarea>
+          </label>
+        </fieldset>
+        <div class="vf-actions">
+          <p class="status vf-msg" id="vFilterMsg" role="status"></p>
+          <button type="button" class="btn primary" id="vFilterApply">Aplicar</button>
+          <button type="button" class="btn" id="vFilterClear">Limpar filtros</button>
+        </div>
+      </aside>
+      <div class="vgrid" id="vgrid" tabindex="0" aria-label="Linhas importadas">
+        <div class="vhead" id="vhead"></div>
+        <div class="vspace" id="vspace"><div class="vrows" id="vrows"></div></div>
+      </div>
+    </div>
+    <div class="viewer-foot">
+      <span class="legend" title="Cada cor é um cliente. A linha escura separa um cliente do outro. Nome e vencimento lidos ficam em negrito e sublinhado."><i class="sw sw-ok"></i> Cada cor é um cliente</span>
+      <span class="legend"><i class="sw sw-ign"></i> Linha ignorada</span>
+      <span class="vhint">Duplo clique em uma linha abre o cliente na tela principal.</span>
     </div>
   </div>
 </div>

@@ -4,18 +4,18 @@
 body { background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--font-body); }
 
 .page {
-  max-width: 960px; margin: 0 auto; padding-block: 20px 40px;
+  max-width: 1280px; margin: 0 auto; padding-block: 20px 40px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-.top { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
-h1 { font: 700 1.75rem/1.15 var(--font-display); letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
+.top { position: relative; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+h1 { font: 700 1.5rem/1.15 var(--font-display); letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
 h2 { font: 600 1.05rem/1.2 var(--font-display); margin: 0; }
 h3 { font: 600 1rem/1.3 var(--font-display); margin: 0 0 4px; }
 .sub { margin: 0; color: var(--muted); max-width: 54ch; }
 
-.settings { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.settings { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
 .toggles { display: flex; flex-direction: column; gap: 9px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .lbl { font: 600 0.7rem/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -24,7 +24,8 @@ input[type="text"], input[type="search"], input[type="date"], input[type="email"
   font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
   border-radius: 6px; padding: 8px 10px; min-width: 0; width: 100%;
 }
-.settings .field { width: 180px; }
+.settings .field { width: 220px; }
+.settings .icon-btn { width: 40px; height: 40px; }
 
 input[type="checkbox"] {
   appearance: none;
@@ -60,5 +61,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.layout, .side, .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.side, .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* Telas largas: lista/ferramentas fixas à esquerda, atendimento à direita */
+@media (min-width: 1000px) {
+  .layout { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
+}
+/* Telas estreitas: ordem natural de uso (importar > clientes > atendimento > contadores) */
+@media (max-width: 999px) {
+  .layout { display: flex; flex-direction: column; }
+  .side { display: contents; }
+  .sheet-top { order: -3; }
+  #sheetPanel { order: -2; }
+  #clientsPanel { order: -1; }
+  .main { order: 0; }
+  #counterPanel { order: 1; }
+}
 /* #endregion */

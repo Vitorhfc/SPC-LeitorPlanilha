@@ -22,6 +22,15 @@ import { getStorage, resetSim, setStorage, state } from './state.js';
 import { $, brl, daysLate, esc, fmt, hasJuros, money, sumOf } from './utils.js';
 import { buildView, initViewer, syncFilterForm } from './viewer.js';
 
+function setTab(name) {
+  document.querySelector('.main').dataset.tab = name;
+  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+}
+
+function collapseSheetIfLoaded() {
+  if (state.clients.length) $('sheetPanel').open = false;
+}
+
 function renderTotals() {
   const c = state.clients[state.sel];
   if (!c) return;
@@ -55,7 +64,11 @@ function renderClient() {
   const hasNext = nextIndex() >= 0;
   document.querySelectorAll('.js-next').forEach((b) => (b.disabled = !hasNext));
   document.querySelectorAll('.js-prev').forEach((b) => (b.disabled = prevIndex() < 0));
-  if (!c) return;
+  if (!c) {
+    const tab = document.querySelector('.main').dataset.tab;
+    if (tab === 'roteiro' || tab === 'pedido') setTab('cliente');
+    return;
+  }
 
   $('cWorked').hidden = !c.worked;
   $('cPos').textContent = `${state.ord.indexOf(state.sel) + 1} de ${state.ord.length}`;
@@ -101,8 +114,20 @@ function nextClient() {
   registerClientProgress(cur.key);
   state.navHistory.push(state.sel);
   selectClient(n);
+  showClientPanel();
+}
+
+function showClientPanel() {
+  setTab('cliente');
   $('clientPanel').open = true;
   $('clientPanel').scrollIntoView({ block: 'start' });
+}
+
+// Abre um cliente escolhido na modal "Ver tabela" (duplo clique), mantendo o "Cliente anterior" funcional.
+function pickClient(ci) {
+  if (ci !== state.sel) state.navHistory.push(state.sel);
+  selectClient(ci);
+  showClientPanel();
 }
 
 function prevClient() {
@@ -110,8 +135,7 @@ function prevClient() {
   if (p < 0) return;
   if (state.navHistory.length) state.navHistory.pop();
   selectClient(p);
-  $('clientPanel').open = true;
-  $('clientPanel').scrollIntoView({ block: 'start' });
+  showClientPanel();
 }
 
 // Recalcula ocultos/fila após aplicar ou limpar filtros, preservando o cliente atual quando possível.
@@ -175,6 +199,7 @@ function doParse() {
   renderClient();
   renderScript();
   syncFilterForm(filterStats);
+  if (!state.clients.length) $('sheetPanel').open = true;
 }
 
 function withBusy(fn) {
@@ -234,6 +259,19 @@ function initThemeAndCollapsibles() {
   });
 }
 
+function initSettingsPop() {
+  const pop = $('settingsPop');
+  document.addEventListener('click', (e) => {
+    if (pop.open && !pop.contains(e.target)) pop.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pop.open) {
+      pop.open = false;
+      pop.querySelector('summary').focus();
+    }
+  });
+}
+
 function initSortControls() {
   const fillSelect = (selEl, pairs) => {
     selEl.innerHTML = pairs.map((p) => `<option value="${p[0]}">${p[1]}</option>`).join('');
@@ -287,7 +325,16 @@ function phoneDigits() {
 }
 
 function bindEvents() {
-  $('paste').addEventListener('input', () => withBusy(doParse));
+  $('paste').addEventListener('input', () =>
+    withBusy(() => {
+      doParse();
+      collapseSheetIfLoaded();
+    })
+  );
+  document.querySelector('.tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.tab');
+    if (t) setTab(t.dataset.tab);
+  });
   $('btnClear').addEventListener('click', () => {
     $('paste').value = '';
     $('clientSearch').value = '';
@@ -371,6 +418,7 @@ function bindEvents() {
 
 function init() {
   initThemeAndCollapsibles();
+  initSettingsPop();
   initSortControls();
 
   const savedAgent = getStorage('rc-agente');
@@ -382,7 +430,7 @@ function init() {
   initRequests();
   initSim();
   initCounters();
-  initViewer(onFiltersChanged);
+  initViewer(onFiltersChanged, pickClient);
 
   initImporter((tsv, fileName, where) => {
     $('paste').value = tsv;
@@ -392,6 +440,7 @@ function init() {
     withBusy(() => {
       doParse();
       resetContact();
+      collapseSheetIfLoaded();
       $('status').textContent = `Importado: ${fileName}${where} · ${$('status').textContent}`;
     });
   });
