@@ -2,7 +2,7 @@ import { copyText } from './clipboard.js';
 import { getLastContact } from './history.js';
 import { resetRequestForms } from './requests.js';
 import { state } from './state.js';
-import { $, dateFromInput, isoToday, pad } from './utils.js';
+import { $, dateFromInput, isoToday, pad, setTab } from './utils.js';
 
 const INTERNAL_TREATMENT_OBS = {
   '8 - SOLICITAÇÃO DE DESCONTO': 'SOLICITAÇÃO DE DESCONTO',
@@ -38,7 +38,7 @@ export function generateRecords() {
   const c = state.clients[state.sel];
   if (!c) {
     $('recordStatus').textContent = 'Selecione um cliente antes de gerar.';
-    return;
+    return false;
   }
 
   const date = dateFromInput($('contactDate').value);
@@ -54,7 +54,7 @@ export function generateRecords() {
   const selected = c.boletos.filter((b) => b.include);
   if (!selected.length) {
     $('recordStatus').textContent = 'Marque ao menos um boleto na tabela acima.';
-    return;
+    return false;
   }
 
   const internal = selected
@@ -65,6 +65,7 @@ export function generateRecords() {
   $('internalOutput').value = internal;
   $('externalOutput').value = external;
   $('recordStatus').textContent = `${selected.length} ${selected.length === 1 ? 'linha externa gerada' : 'linhas externas geradas'} e 1 registro interno. Copie cada bloco e cole na primeira célula da respectiva área da planilha.`;
+  return true;
 }
 
 function matchTreatment(treat) {
@@ -89,9 +90,11 @@ function repeatLastContact() {
   $('contactSituation').value = $('contactSuccess').value === 'SIM' ? 'CONTATO EFETIVO' : 'CONTATO NÃO EFETIVO';
   $('contactTreatment').value = matchTreatment(last.treat);
   $('contactObservation').value = (last.obs || '').toLocaleUpperCase('pt-BR');
+  const generated = generateRecords();
+  setTab('registro');
   $('recordPanel').open = true;
-  generateRecords();
   $('recordPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (generated) copyText($('externalOutput').value, 'Registro interno', 'recordStatus');
 }
 
 export function initRecords() {

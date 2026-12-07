@@ -19,13 +19,8 @@ import { initRecords, refreshTime, resetContact, syncContactPerson } from './rec
 import { initRequests } from './requests.js';
 import { getScriptPlainText, initSim, renderScript } from './scriptBuilder.js';
 import { getStorage, resetSim, setStorage, state } from './state.js';
-import { $, brl, daysLate, esc, fmt, hasJuros, money, sumOf } from './utils.js';
+import { $, brl, daysLate, esc, fmt, hasJuros, money, setTab, sumOf } from './utils.js';
 import { buildView, initViewer, syncFilterForm } from './viewer.js';
-
-function setTab(name) {
-  document.querySelector('.main').dataset.tab = name;
-  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-}
 
 function collapseSheetIfLoaded() {
   if (state.clients.length) $('sheetPanel').open = false;
@@ -46,6 +41,27 @@ function renderTotals() {
   $('totals').textContent = `${inc.length} de ${c.boletos.length} ${labelBoleto} no roteiro · ${brl.format(sumOf(inc))} em aberto${jurosTxt}`;
 }
 
+const PHONE_BTNS = { ddd: 'copyPhoneDdd', plain: 'copyPhone' };
+const PHONE_TITLES = { ddd: 'Copiar telefone com DDD', plain: 'Copiar telefone sem DDD' };
+
+// Zera as cópias quando o cliente muda; marca o botão (1ª cópia) e mostra o contador (a partir da 2ª).
+function syncPhoneCopies(c) {
+  const key = c ? c.key : null;
+  if (state.phoneCopies.key !== key) state.phoneCopies = { key, ddd: 0, plain: 0 };
+
+  Object.keys(PHONE_BTNS).forEach((k) => {
+    const n = state.phoneCopies[k];
+    const btn = $(PHONE_BTNS[k]);
+    const badge = btn.querySelector('.copy-count');
+    const title = n > 0 ? `${PHONE_TITLES[k]} (já copiado ${n === 1 ? '1 vez' : `${n} vezes`})` : PHONE_TITLES[k];
+    btn.classList.toggle('copied', n > 0);
+    badge.hidden = n < 2;
+    badge.textContent = n > 99 ? '99+' : String(n);
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+  });
+}
+
 function renderClient() {
   const hiddenByFilter = state.filterHidden.has(state.sel);
   const c = hiddenByFilter ? null : state.clients[state.sel];
@@ -60,6 +76,7 @@ function renderClient() {
   $('scriptPanel').hidden = !c;
   $('requestPanel').hidden = !c;
   renderHistory();
+  syncPhoneCopies(c);
 
   const hasNext = nextIndex() >= 0;
   document.querySelectorAll('.js-next').forEach((b) => (b.disabled = !hasNext));
@@ -193,6 +210,12 @@ function doParse() {
   if (res.skipped) {
     s += ` · ${res.skipped} ${res.skipped === 1 ? 'linha ignorada' : 'linhas ignoradas'} (sem nome de cliente ou vencimento)`;
   }
+  if (res.datesFixed) {
+    s += ` · ${res.datesFixed} ${res.datesFixed === 1 ? 'linha com data corrigida' : 'linhas com data corrigida'} (MM/DD → DD/MM)`;
+  }
+  if (res.datesAmbiguous) {
+    s += ` · ${res.datesAmbiguous} ${res.datesAmbiguous === 1 ? 'linha com data ambígua' : 'linhas com data ambígua'}, confira`;
+  }
   $('status').textContent = $('paste').value.trim() ? s : '';
 
   renderClientList();
@@ -324,6 +347,22 @@ function phoneDigits() {
   return d.length >= 12 && d.slice(0, 2) === '55' ? d.slice(2) : d;
 }
 
+function copyPhone(kind) {
+  const cur = state.clients[state.sel];
+  const d = phoneDigits();
+  if (!cur || !d) {
+    say('Telefone vazio.', 'phoneMsg');
+    return;
+  }
+  const text = kind === 'ddd' ? d : d.length >= 10 ? d.slice(2) : d;
+  copyText(text, kind === 'ddd' ? 'Com DDD' : 'Sem DDD', 'phoneMsg').then((ok) => {
+    if (!ok || state.clients[state.sel] !== cur) return;
+    syncPhoneCopies(cur);
+    state.phoneCopies[kind]++;
+    syncPhoneCopies(cur);
+  });
+}
+
 function bindEvents() {
   $('paste').addEventListener('input', () =>
     withBusy(() => {
@@ -392,23 +431,8 @@ function bindEvents() {
   $('copyAll').addEventListener('click', () => copyText(getScriptPlainText(false), 'Roteiro'));
   $('copyOpen').addEventListener('click', () => copyText(getScriptPlainText(true), 'Abertura'));
 
-  $('copyPhoneDdd').addEventListener('click', () => {
-    const d = phoneDigits();
-    if (!d) {
-      say('Telefone vazio.', 'phoneMsg');
-      return;
-    }
-    copyText(d, 'Com DDD', 'phoneMsg');
-  });
-
-  $('copyPhone').addEventListener('click', () => {
-    const d = phoneDigits();
-    if (!d) {
-      say('Telefone vazio.', 'phoneMsg');
-      return;
-    }
-    copyText(d.length >= 10 ? d.slice(2) : d, 'Sem DDD', 'phoneMsg');
-  });
+  $('copyPhoneDdd').addEventListener('click', () => copyPhone('ddd'));
+  $('copyPhone').addEventListener('click', () => copyPhone('plain'));
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('.js-next')) nextClient();

@@ -123,6 +123,55 @@ function buildHist(cells, hc) {
     }));
 }
 
+const cleanCells = (line) => line.split('\t').map((c) => c.trim().replace(/^"|"$/g, '').trim());
+
+const DATE_TOKEN_RE = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
+
+// O CSV exporta algumas datas como MM/DD/AAAA (ex.: 10/15/2026). Descobre, por coluna, se a coluna
+// tem evidência de MM/DD (mês > 12) e/ou de DD/MM (dia > 12) para decidir o que fazer com datas ambíguas.
+function buildDateFixer(rawLines, histDateCol) {
+  const stats = new Map();
+  const isDateCol = (c, col) => DATE_RE.test(c) || col === histDateCol;
+
+  rawLines.forEach((line) => {
+    cleanCells(line).forEach((c, col) => {
+      if (!isDateCol(c, col)) return;
+      for (const m of c.matchAll(DATE_TOKEN_RE)) {
+        const a = +m[1];
+        const b = +m[2];
+        const st = stats.get(col) || { dmy: 0, mdy: 0 };
+        if (a <= 12 && b > 12) st.mdy++;
+        else if (a > 12 && b <= 12) st.dmy++;
+        stats.set(col, st);
+      }
+    });
+  });
+
+  return function fix(c, col) {
+    const res = { text: c, fixed: false, ambiguous: false };
+    if (!isDateCol(c, col)) return res;
+    const st = stats.get(col) || { dmy: 0, mdy: 0 };
+    const mdyCol = st.mdy > st.dmy;
+    const mixed = st.mdy > 0 && st.dmy > 0;
+
+    res.text = c.replace(DATE_TOKEN_RE, (tok, x, y, yr) => {
+      const a = +x;
+      const b = +y;
+      let swap = false;
+      if (a <= 12 && b > 12) {
+        swap = true; // impossível como DD/MM
+      } else if (a <= 12 && b <= 12 && a !== b) {
+        if (mdyCol) swap = true;
+        if (mixed) res.ambiguous = true;
+      }
+      if (!swap) return tok;
+      res.fixed = true;
+      return `${y}/${x}/${yr}`;
+    });
+    return res;
+  };
+}
+
 export function parseSheetText(text) {
   const map = new Map();
   const order = [];
@@ -130,14 +179,17 @@ export function parseSheetText(text) {
   let used = 0;
   let skipped = 0;
   let maxCols = 0;
+  let datesFixed = 0;
+  let datesAmbiguous = 0;
 
   const rawLines = text.split(/\r?\n/);
   const contactCols = findContactCols(rawLines);
   const histCols = findHistCols(rawLines);
   const groupCol = findGroupCol(rawLines);
+  const fixDate = buildDateFixer(rawLines, histCols ? histCols.date : -1);
 
   rawLines.forEach((line, ln) => {
-    const cells = line.split('\t').map((c) => c.trim().replace(/^"|"$/g, '').trim());
+    const cells = cleanCells(line);
     let last = cells.length;
     while (last > 0 && !cells[last - 1]) last--;
     if (last === 0) {
@@ -146,6 +198,17 @@ export function parseSheetText(text) {
     }
     cells.length = last;
     if (last > maxCols) maxCols = last;
+
+    let lineFixed = false;
+    let lineAmbiguous = false;
+    cells.forEach((c, i) => {
+      const r = fixDate(c, i);
+      cells[i] = r.text;
+      if (r.fixed) lineFixed = true;
+      if (r.ambiguous) lineAmbiguous = true;
+    });
+    if (lineFixed) datesFixed++;
+    if (lineAmbiguous) datesAmbiguous++;
 
     const di = cells.findIndex((c) => DATE_RE.test(c));
     let notaIdx = -1;
@@ -283,5 +346,5 @@ export function parseSheetText(text) {
     cl.nm = titleCase(cl.name.split(' ')[0] || '');
   });
 
-  return { clients: order, used, skipped, lines, maxCols };
+  return { clients: order, used, skipped, lines, maxCols, datesFixed, datesAmbiguous };
 }

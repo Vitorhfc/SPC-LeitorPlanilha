@@ -1,4 +1,8 @@
 export const $ = (id) => document.getElementById(id);
+export function setTab(name) {
+  document.querySelector('.main').dataset.tab = name;
+  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+}
 export const pad = (n) => String(n).padStart(2, '0');
 export const fmt = (o) => `${pad(o.d)}/${pad(o.m)}/${o.y}`;
 

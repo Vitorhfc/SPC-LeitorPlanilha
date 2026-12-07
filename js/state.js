@@ -14,6 +14,8 @@ export const state = {
   counterN: 0,
   callsN: 0,
   pinned: { clients: false, calls: false },
+  // Cópias do telefone do cliente atual (só em memória; zera ao trocar de cliente)
+  phoneCopies: { key: null, ddd: 0, plain: 0 },
   // Filtros aplicados (dateFrom/dateTo = AAAAMMDD ou null; list = itens normalizados)
   filters: { dateFrom: null, dateTo: null, list: [], listCol: 'name', listMode: 'remove' },
   // Índices de state.clients ocultos pelos filtros (recalculado em computeHidden())
