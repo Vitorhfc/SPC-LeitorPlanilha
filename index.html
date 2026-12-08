@@ -15,10 +15,9 @@
 
 <body>
   <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
-    <div class="w-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
-    <header class="w-top">
+        <header class="w-top">
       <div class="w-brand">
-        <span class="w-logo" aria-hidden="true"><i></i><i></i><i></i></span>
+        <img class="w-logo" src="img/logo.png" width="32" height="32" alt="" decoding="async">
         <span>Roteiro de cobrança</span>
       </div>
       <button type="button" class="icon-btn theme-btn" id="wTheme" title="Alternar modo claro/escuro"
@@ -36,20 +35,20 @@
 
     <main class="w-main">
       <section class="w-copy">
-        <h1 id="wTitle" class="w-in" style="--d:0">Anexe a <mark>planilha</mark> de inadimplência</h1>
-        <p class="w-lead w-in" style="--d:1">O painel lê o arquivo aqui no navegador e separa clientes, boletos,
+        <h1 id="wTitle">Anexe a <mark>planilha</mark> de inadimplência</h1>
+        <p class="w-lead">O painel lê o arquivo aqui no navegador e separa clientes, boletos,
           histórico e contato atual. O arquivo não é enviado para nenhum servidor.</p>
         <ul class="w-points">
-          <li class="w-in" style="--d:2"><b>Clientes e boletos</b><span>Agrupa por CPF/CNPJ e organiza vencimento, nota,
+          <li><b>Clientes e boletos</b><span>Agrupa por CPF/CNPJ e organiza vencimento, nota,
               valor e juros.</span></li>
-          <li class="w-in" style="--d:3"><b>Histórico de contatos</b><span>Traz as tratativas anteriores para dentro de
+          <li><b>Histórico de contatos</b><span>Traz as tratativas anteriores para dentro de
               cada cliente.</span></li>
-          <li class="w-in" style="--d:4"><b>Roteiro pronto</b><span>Abertura, simulador de negociação e registros já
+          <li><b>Roteiro pronto</b><span>Abertura, simulador de negociação e registros já
               preenchidos.</span></li>
         </ul>
       </section>
 
-      <section class="w-stage w-in" id="wStage" style="--d:2">
+      <section class="w-stage" id="wStage">
         <div class="w-folder" id="wFolder">
           <div class="w-tabs" aria-hidden="true">
             <span class="w-tab" style="--i:0">Clientes</span>
@@ -95,8 +94,11 @@
   <div class="page">
     <header class="top">
       <div class="brand">
+        <img class="brand-logo" src="img/logo.png" width="44" height="44" alt="" decoding="async">
+        <div class="brand-txt">
         <h1>Roteiro de Cobrança</h1>
         <p class="sub">Importe a planilha, escolha o cliente e o roteiro sai preenchido.</p>
+        </div>
       </div>
       <div class="settings">
         <div class="field"><label class="lbl" for="agent">Atendente</label><input type="text" id="agent"
@@ -281,7 +283,7 @@
                       role="status"></span></div>
                   <div class="inline">
                     <input type="text" id="ph" autocomplete="off">
-                    <button type="button" class="icon-btn" id="copyPhoneDdd" title="Copiar telefone com DDD"
+                    <button type="button" class="icon-btn phone-btn ddd" id="copyPhoneDdd" title="Copiar telefone com DDD"
                       aria-label="Copiar telefone com DDD"><svg viewBox="0 0 24 24" aria-hidden="true">
                         <g transform="translate(4.8 4.8) scale(0.6)">
                           <path
@@ -290,7 +292,7 @@
                         <path d="M4 6c-1.5 3.5-1.5 8.5 0 12" />
                         <path d="M20 6c1.5 3.5 1.5 8.5 0 12" />
                       </svg></button>
-                    <button type="button" class="icon-btn" id="copyPhone" title="Copiar telefone sem DDD"
+                    <button type="button" class="icon-btn phone-btn sem" id="copyPhone" title="Copiar telefone sem DDD"
                       aria-label="Copiar telefone sem DDD"><svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                           d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />

@@ -80,6 +80,7 @@ function renderClient() {
   $('nm').value = c.nm;
   $('em').value = c.email;
   $('ph').value = c.phone;
+  paintPhoneBtns();
 
   // Coluna Tipo só ocupa espaço quando algum boleto traz esse dado
   $('boletos').closest('table').classList.toggle('no-tipo', !c.boletos.some((b) => b.tipo));
@@ -340,6 +341,26 @@ function initSortControls() {
   });
 }
 
+// Marca os botões de telefone já copiados e mostra quantas vezes (por cliente)
+const phoneCopies = new WeakMap();
+function paintPhoneBtns() {
+  const n = phoneCopies.get(state.clients[state.sel]) || {};
+  [['copyPhoneDdd', 'ddd'], ['copyPhone', 'sem']].forEach(([id, k]) => {
+    const b = $(id);
+    const t = n[k] || 0;
+    b.classList.toggle('is-copied', t > 0);
+    b.dataset.count = t > 1 ? (t > 99 ? '99+' : t) : '';
+  });
+}
+function countPhoneCopy(k) {
+  const c = state.clients[state.sel];
+  if (!c) return;
+  const n = phoneCopies.get(c) || {};
+  n[k] = (n[k] || 0) + 1;
+  phoneCopies.set(c, n);
+  paintPhoneBtns();
+}
+
 function phoneDigits() {
   const d = $('ph').value.replace(/\D/g, '');
   return d.length >= 12 && d.slice(0, 2) === '55' ? d.slice(2) : d;
@@ -428,6 +449,7 @@ function bindEvents() {
       return;
     }
     copyText(d, 'Com DDD', 'phoneMsg');
+    countPhoneCopy('ddd');
   });
 
   $('copyPhone').addEventListener('click', () => {
@@ -437,6 +459,7 @@ function bindEvents() {
       return;
     }
     copyText(d.length >= 10 ? d.slice(2) : d, 'Sem DDD', 'phoneMsg');
+    countPhoneCopy('sem');
   });
 
   document.addEventListener('click', (e) => {

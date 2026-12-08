@@ -60,7 +60,7 @@ export function initWelcome({ onFile, onPaste }) {
     root.classList.add('is-leaving');
     setTimeout(() => {
       if (!open) root.hidden = true;
-    }, 500);
+    }, 220);
   }
 
   function handle(file) {
@@ -81,7 +81,7 @@ export function initWelcome({ onFile, onPaste }) {
       if (loading) {
         loading = false;
         set('done', `${count} ${count === 1 ? 'cliente encontrado' : 'clientes encontrados'}`);
-        doneTimer = setTimeout(() => hide(true), reduce ? 200 : 1100);
+        doneTimer = setTimeout(() => hide(true), reduce ? 200 : 700);
       } else {
         hide(false);
       }
@@ -147,24 +147,6 @@ export function initWelcome({ onFile, onPaste }) {
     set('idle');
     handle(e.dataTransfer.files[0]);
   });
-
-  // Inclinação sutil da pasta acompanhando o mouse
-  const stage = $('wStage');
-  const folder = $('wFolder');
-  if (!reduce) {
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      folder.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
-      folder.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`);
-    });
-    stage.addEventListener('pointerleave', () => {
-      folder.style.setProperty('--ry', '0deg');
-      folder.style.setProperty('--rx', '0deg');
-    });
-  }
 
   lock(true);
   set('idle');

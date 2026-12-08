@@ -82,3 +82,16 @@ details.tips { margin-top: 18px; border-top: 1px solid var(--line); padding-top:
 details.tips summary { cursor: pointer; font: 600 1rem var(--font-display); }
 details.tips ul { margin: 12px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
 /* #endregion */
+
+/* Botões de telefone: sem DDD = verde, com DDD = azul; marcam quando já copiados e contam cliques */
+.phone-btn { position: relative; --pc: #1F8A4C; --pc-bg: #E3F4EA; }
+.phone-btn.ddd { --pc: #2563C9; --pc-bg: #E3ECFB; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .phone-btn { --pc: #5CD08A; --pc-bg: #173626; }
+  :root:not([data-theme="light"]) .phone-btn.ddd { --pc: #7FAEFF; --pc-bg: #1B2C4D; }
+}
+:root[data-theme="dark"] .phone-btn { --pc: #5CD08A; --pc-bg: #173626; }
+:root[data-theme="dark"] .phone-btn.ddd { --pc: #7FAEFF; --pc-bg: #1B2C4D; }
+.phone-btn:hover { border-color: var(--pc); color: var(--pc); }
+.phone-btn.is-copied { background: var(--pc-bg); border-color: var(--pc); color: var(--pc); }
+.phone-btn[data-count]:not([data-count=""])::after { content: attr(data-count); position: absolute; top: -7px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--pc); color: #fff; font: 600 0.65rem/16px var(--font-body); text-align: center; }
