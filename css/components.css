@@ -19,9 +19,6 @@
 
 .icon-btn { flex: none; width: 38px; display: grid; place-items: center; padding: 0; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-.icon-btn { position: relative; }
-.icon-btn.copied { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.copy-count { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font: 700 0.6rem/14px var(--font-body); text-align: center; pointer-events: none; }
 .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .theme-btn { width: 38px; height: 38px; }

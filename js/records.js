@@ -2,7 +2,7 @@ import { copyText } from './clipboard.js';
 import { getLastContact } from './history.js';
 import { resetRequestForms } from './requests.js';
 import { state } from './state.js';
-import { $, dateFromInput, isoToday, pad, setTab } from './utils.js';
+import { $, dateFromInput, isoToday, pad } from './utils.js';
 
 const INTERNAL_TREATMENT_OBS = {
   '8 - SOLICITAÇÃO DE DESCONTO': 'SOLICITAÇÃO DE DESCONTO',
@@ -11,6 +11,7 @@ const INTERNAL_TREATMENT_OBS = {
 
 let personTouched = false;
 let timeTouched = false;
+let dateTouched = false;
 
 export function syncContactPerson() {
   if (personTouched) return;
@@ -18,6 +19,8 @@ export function syncContactPerson() {
 }
 
 export function refreshTime() {
+  // A página pode ficar aberta de um dia para o outro: data e hora seguem o relógio enquanto o operador não editar.
+  if (!dateTouched) $('contactDate').value = isoToday();
   if (timeTouched) return;
   const d = new Date();
   $('contactTime').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -25,6 +28,8 @@ export function refreshTime() {
 
 export function resetContact() {
   resetRequestForms();
+  dateTouched = false;
+  $('contactDate').value = isoToday();
   $('contactSuccess').value = 'NÃO';
   $('contactSituation').value = 'CONTATO NÃO EFETIVO';
   $('contactTreatment').value = '';
@@ -38,11 +43,11 @@ export function generateRecords() {
   const c = state.clients[state.sel];
   if (!c) {
     $('recordStatus').textContent = 'Selecione um cliente antes de gerar.';
-    return false;
+    return;
   }
 
-  const date = dateFromInput($('contactDate').value);
   refreshTime();
+  const date = dateFromInput($('contactDate').value);
   const time = $('contactTime').value.trim() || '--:--';
   const success = $('contactSuccess').value;
   const person = $('contactPerson').value.trim();
@@ -54,7 +59,7 @@ export function generateRecords() {
   const selected = c.boletos.filter((b) => b.include);
   if (!selected.length) {
     $('recordStatus').textContent = 'Marque ao menos um boleto na tabela acima.';
-    return false;
+    return;
   }
 
   const internal = selected
@@ -65,7 +70,6 @@ export function generateRecords() {
   $('internalOutput').value = internal;
   $('externalOutput').value = external;
   $('recordStatus').textContent = `${selected.length} ${selected.length === 1 ? 'linha externa gerada' : 'linhas externas geradas'} e 1 registro interno. Copie cada bloco e cole na primeira célula da respectiva área da planilha.`;
-  return true;
 }
 
 function matchTreatment(treat) {
@@ -78,31 +82,35 @@ function matchTreatment(treat) {
   return found ? found.value : '';
 }
 
-function repeatLastContact() {
+function repeatLastContact(showRecordTab) {
   const c = state.clients[state.sel];
   const last = c && getLastContact(c);
   if (!last) return;
 
-  $('contactDate').value = isoToday();
+  dateTouched = false;
   refreshTime();
   syncContactPerson();
   $('contactSuccess').value = /^SIM/i.test(last.ok) ? 'SIM' : 'NÃO';
   $('contactSituation').value = $('contactSuccess').value === 'SIM' ? 'CONTATO EFETIVO' : 'CONTATO NÃO EFETIVO';
   $('contactTreatment').value = matchTreatment(last.treat);
   $('contactObservation').value = (last.obs || '').toLocaleUpperCase('pt-BR');
-  const generated = generateRecords();
-  setTab('registro');
   $('recordPanel').open = true;
-  $('recordPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (generated) copyText($('externalOutput').value, 'Registro interno', 'recordStatus');
+  generateRecords();
+  // #recordPanel só aparece na aba "Registro": troca de aba antes de rolar até ele.
+  showRecordTab();
+  $('recordPanel').scrollIntoView({ block: 'start' });
 }
 
-export function initRecords() {
+export function initRecords(showRecordTab = () => {}) {
   $('contactDate').value = isoToday();
   refreshTime();
 
   $('contactPerson').addEventListener('input', () => {
     personTouched = true;
+  });
+
+  $('contactDate').addEventListener('input', () => {
+    dateTouched = $('contactDate').value !== '';
   });
 
   ['contactPerson', 'contactObservation'].forEach((id) => {
@@ -139,7 +147,7 @@ export function initRecords() {
   });
 
   $('generateRecords').addEventListener('click', generateRecords);
-  $('histRepeat').addEventListener('click', repeatLastContact);
+  $('histRepeat').addEventListener('click', () => repeatLastContact(showRecordTab));
 
   $('copyInternal').addEventListener('click', () => {
     if (!$('internalOutput').value) {

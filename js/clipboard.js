@@ -30,22 +30,20 @@ function fallbackCopy(text) {
 }
 
 export function copyText(text, label, target = 'copyMsg') {
-  const done = () => {
-    say(`${label} copiado.`, target);
-    return true;
-  };
-  const fail = () => {
-    const ok = fallbackCopy(text);
-    say(ok ? `${label} copiado.` : 'Não foi possível copiar. Selecione o texto e use Ctrl+C.', target);
-    return ok;
-  };
+  const done = () => say(`${label} copiado.`, target);
+  const fail = () =>
+    say(
+      fallbackCopy(text) ? `${label} copiado.` : 'Não foi possível copiar. Selecione o texto e use Ctrl+C.',
+      target
+    );
 
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(done, fail);
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      fail();
     }
-    return Promise.resolve(fail());
   } catch {
-    return Promise.resolve(fail());
+    fail();
   }
 }

@@ -1,5 +1,5 @@
 import { clampPct, resetSim, sanitizeNegotiation, saveNegotiation, loadNegotiation, state } from './state.js';
-import { $, M, V, brl, esc, fmt, hasJuros, listJoin, sumOf, todayObj, toHtml, toPlain } from './utils.js';
+import { $, M, V, brl, esc, fmt, hasJuros, listJoin, sumOf, getToday, toHtml, toPlain } from './utils.js';
 
 const TAG = { say: 'Fala', do: 'Registrar', hint: 'Se pedir', rule: 'Regra' };
 
@@ -207,7 +207,7 @@ export function buildScript() {
   const D = dates.length ? V(listJoin(dates)) : M('datas de vencimento');
   const E = email ? V(email) : M('e-mail não encontrado na base');
   const AG = M('data combinada com o cliente');
-  const hoje = V(fmt(todayObj));
+  const hoje = V(fmt(getToday()));
 
   const open = [
     {

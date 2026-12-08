@@ -19,6 +19,8 @@
 @media (max-width: 520px) {
   .line { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .nav-bar .btn { flex: 1 1 140px; }
+  .workbar .cl-actions { width: 100%; }
+  .workbar .cl-actions .btn { flex: 1 1 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

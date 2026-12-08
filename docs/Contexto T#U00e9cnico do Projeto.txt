@@ -55,8 +55,7 @@ state = {
   filters: { dateFrom: null, dateTo: null, list: [], listCol: 'name', listMode: 'remove' },
   // dateFrom/dateTo usam AAAAMMDD; listMode é 'remove' ou 'keep'
   // listCol pode ser 'name', 'code' ou 'group'
-  filterHidden: new Set(), // Índices de state.clients ocultos pelos filtros ativos
-  phoneCopies: { key, ddd, plain } // Cópias do telefone do cliente atual; zera quando o cliente muda (só em memória)
+  filterHidden: new Set() // Índices de state.clients ocultos pelos filtros ativos
 }
 Estrutura de um objeto Client (gerado em parser.js):
 JavaScript
@@ -106,7 +105,6 @@ Entrada de Dados (importer.js -> parser.js -> App.js):
 - O usuário cola linhas no #paste ou importa arquivo via #fileInput.
 - importer.js converte .xlsx (buscando abas com cabeçalho NOMESOCIAL ou VENCIMENTO) ou .csv em texto delimitado por \t (TSV) e injeta no #paste.
 - App.js (doParse) chama parseSheetText(), que identifica cabeçalhos dinamicamente, agrupa linhas pelo key do cliente, extrai valores monetários (titulo, juros, valor), datas e histórico pipe-delimited (1) ... | 2) ...).
-- parser.js corrige datas exportadas como MM/DD/AAAA pelo CSV: troca dia/mês quando o mês é > 12 e, em colunas cuja maioria das evidências é MM/DD, também as ambíguas; retorna datesFixed/datesAmbiguous para o status.
 - parser.js também detecta GRUPO CLIENTE (ou um cabeçalho iniciado por "GRUPO") e preserva o valor em Client.group para os filtros avançados.
 
 Fila e Navegação (queue.js):
@@ -117,7 +115,6 @@ Fila e Navegação (queue.js):
 
 Atendimento e Roteiro (scriptBuilder.js & history.js):
 - renderScript() lê o cliente ativo, os boletos marcados (b.include === true) e o nome do #agent. Calcula automaticamente descontos de 20% a 50% apenas sobre os juros e parcelamento em até 6x.
-- "Repetir último contato" (records.js) preenche o formulário, gera os registros, copia o Registro interno (#externalOutput) e vai para a guia Registro (setTab em utils.js).
 - history.js agrupa contatos idênticos consecutivos/repetidos (groupHist) e exibe o último contato com botão para repetir (#histRepeat).
 
 Saídas Operacionais (requests.js & records.js):
@@ -155,7 +152,6 @@ Antes de propor alterações de código, identifique o escopo da tarefa e solici
 - Alterar filtros avançados da tabela/fila (data do último contato ou lista por nome/código/grupo):
   js/viewer.js, js/queue.js, js/App.js e css/filters.css.
 - Alterar painel de filtros do modal ou aviso de filtros ativos: js/viewer.js, js/queue.js e css/filters.css.
-- Botões de copiar telefone: marcação (.copied) na 1ª cópia e contador (.copy-count) a partir da 2ª, em App.js (syncPhoneCopies) + css/components.css.
 - Alterar contadores diários ou bolhas flutuantes fixadas: js/counters.js (e css/modules.css se envolver visual).
 - Alterar cores, tokens ou tema escuro: css/theme.css.
 - Alterar tipografia global, layout macro (.page, .top, .layout) ou inputs/checkboxes base: css/base.css.

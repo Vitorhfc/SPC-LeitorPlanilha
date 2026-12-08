@@ -143,8 +143,8 @@
               <div class="lbl-row"><label class="lbl" for="ph">Telefone</label><span class="copy-msg" id="phoneMsg" role="status"></span></div>
               <div class="inline">
                 <input type="text" id="ph" autocomplete="off">
-                <button type="button" class="icon-btn" id="copyPhoneDdd" title="Copiar telefone com DDD" aria-label="Copiar telefone com DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(4.8 4.8) scale(0.6)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g><path d="M4 6c-1.5 3.5-1.5 8.5 0 12"/><path d="M20 6c1.5 3.5 1.5 8.5 0 12"/></svg><span class="copy-count" hidden></span></button>
-                <button type="button" class="icon-btn" id="copyPhone" title="Copiar telefone sem DDD" aria-label="Copiar telefone sem DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="copy-count" hidden></span></button>
+                <button type="button" class="icon-btn" id="copyPhoneDdd" title="Copiar telefone com DDD" aria-label="Copiar telefone com DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(4.8 4.8) scale(0.6)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g><path d="M4 6c-1.5 3.5-1.5 8.5 0 12"/><path d="M20 6c1.5 3.5 1.5 8.5 0 12"/></svg></button>
+                <button type="button" class="icon-btn" id="copyPhone" title="Copiar telefone sem DDD" aria-label="Copiar telefone sem DDD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
               </div>
             </div>
           </div>
@@ -174,100 +174,106 @@
           <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
           <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
         </div>
-      <section class="req-box" id="requestPanel" aria-label="Pedido ao setor">
-        <h3>Pedido ao setor</h3>
-        <div class="btns">
-          <button type="button" class="btn primary" data-request="PARCELAMENTO">Parcelamento</button>
-          <button type="button" class="btn primary" data-request="DESCONTO">Desconto</button>
-          <button type="button" class="btn primary" data-request="REENVIO">Reenvio de boleto</button>
-        </div>
-
-        <div id="requestForms" class="mt-14">
-          <div class="request-form" data-request-form="REENVIO" hidden>
-            <h3>Dados para reenvio de boleto</h3>
-            <div class="fields auto">
-              <div class="field"><label class="lbl" for="reqReenvioNome">Nome social</label><input type="text" id="reqReenvioNome" data-request-field="Nome social" data-fill="empresa" required></div>
-              <div class="field"><label class="lbl" for="reqReenvioEmail">E-mail</label><input type="email" id="reqReenvioEmail" data-request-field="E-mail" data-fill="respEmail" required></div>
-            </div>
-            <button type="button" class="btn primary" data-generate-request="REENVIO">Gerar e copiar mensagem</button>
+        <div class="script-layout">
+          <div class="script-main">
+            <div id="scriptBody"></div>
+            <p class="copy-msg" id="copyMsg" role="status"></p>
+            <details class="tips">
+              <summary>Dicas para a célula de cobrança</summary>
+              <ul>
+                <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
+                <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
+                <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
+                <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
+                <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
+                <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
+              </ul>
+            </details>
           </div>
-
-          <div class="request-form" data-request-form="PARCELAMENTO" hidden>
-            <h3>Dados para parcelamento</h3>
-            <div class="fields auto">
-              <div class="field"><label class="lbl" for="reqParcelamentoEmpresa">Nome da empresa</label><input type="text" id="reqParcelamentoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoCnpj">CNPJ</label><input type="text" id="reqParcelamentoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoDesconto">Desconto (%)</label><input type="number" id="reqParcelamentoDesconto" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto"><small class="field-hint" data-discount-hint></small></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoParcelas">Quantidade de parcelas</label><input type="number" id="reqParcelamentoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoVenc">Vencimento do parcelamento</label><input type="date" id="reqParcelamentoVenc" data-request-field="Data de vencimento para o parcelamento" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoRespNome">Nome do responsável legal</label><input type="text" id="reqParcelamentoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoRespEmail">E-mail do responsável legal</label><input type="email" id="reqParcelamentoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
-              <div class="field"><label class="lbl" for="reqParcelamentoRespCpf">CPF do responsável legal</label><input type="text" id="reqParcelamentoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
-            </div>
-            <button type="button" class="btn primary" data-generate-request="PARCELAMENTO">Gerar e copiar mensagem</button>
-          </div>
-
-          <div class="request-form" data-request-form="DESCONTO" hidden>
-            <h3>Dados para desconto</h3>
-            <div class="fields auto">
-              <div class="field"><label class="lbl" for="reqDescontoEmpresa">Nome da empresa</label><input type="text" id="reqDescontoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoCnpj">CNPJ</label><input type="text" id="reqDescontoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoValor">Desconto (%)</label><input type="number" id="reqDescontoValor" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto" required><small class="field-hint" data-discount-hint></small></div>
-              <div class="field"><label class="lbl" for="reqDescontoParcelas">Quantidade de parcelas</label><input type="number" id="reqDescontoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas"></div>
-              <div class="field"><label class="lbl" for="reqDescontoVenc">Vencimento do parcelamento</label><input type="date" id="reqDescontoVenc" data-request-field="Data de vencimento para o parcelamento"></div>
-              <div class="field"><label class="lbl" for="reqDescontoRespNome">Nome do responsável legal</label><input type="text" id="reqDescontoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoRespEmail">E-mail do responsável legal</label><input type="email" id="reqDescontoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
-              <div class="field"><label class="lbl" for="reqDescontoRespCpf">CPF do responsável legal</label><input type="text" id="reqDescontoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
-            </div>
-            <button type="button" class="btn primary" data-generate-request="DESCONTO">Gerar e copiar mensagem</button>
-          </div>
-        </div>
-        <pre class="preview" id="requestPreview" hidden></pre>
-        <p class="copy-msg" id="quickMsg" role="status"></p>
-      </section>
-        <section class="sim" id="simPanel" aria-label="Simulador de negociação">
-          <h3>Simulador de negociação</h3>
-          <div class="sim-grid">
-            <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
-            <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
-            <div class="sim-card"><span>Valor total atualizado</span><b id="simTot">R$ 0,00</b></div>
-          </div>
-          <div class="sim-ctrl">
-            <div class="field">
-              <label class="check" for="simDiscOn"><input type="checkbox" id="simDiscOn"> Aplicar desconto sobre os juros</label>
-              <div class="sim-row">
-                <input type="range" id="simDiscRange" step="1" aria-label="Percentual de desconto">
-                <input type="number" id="simDiscNum" step="0.5" inputmode="decimal" aria-label="Percentual de desconto (%)">
-                <span>%</span>
+          <aside class="script-tools" aria-label="Ferramentas de negociação">
+            <section class="req-box" id="requestPanel" aria-label="Pedido ao setor">
+              <h3>Pedido ao setor</h3>
+              <div class="btns">
+                <button type="button" class="btn primary" data-request="PARCELAMENTO">Parcelamento</button>
+                <button type="button" class="btn primary" data-request="DESCONTO">Desconto</button>
+                <button type="button" class="btn primary" data-request="REENVIO">Reenvio de boleto</button>
               </div>
-              <small class="field-hint" id="simHint"></small>
-            </div>
-            <div class="field">
-              <label class="lbl" for="simParcelas">Parcelas</label>
-              <select id="simParcelas"></select>
-            </div>
-          </div>
-          <div class="sim-grid">
-            <div class="sim-card"><span>Desconto concedido</span><b id="simDesc">R$ 0,00</b></div>
-            <div class="sim-card"><span>Juros finais</span><b id="simJurFinal">R$ 0,00</b></div>
-            <div class="sim-card"><span>Valor total negociado</span><b id="simTotNeg">R$ 0,00</b></div>
-            <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
-          </div>
-          <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
-        </section>
-        <div id="scriptBody"></div>
-        <p class="copy-msg" id="copyMsg" role="status"></p>
-        <details class="tips">
-          <summary>Dicas para a célula de cobrança</summary>
-          <ul>
-            <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
-            <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
-            <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
-            <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
-            <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
-            <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
-          </ul>
-        </details>
+
+              <div id="requestForms">
+                <div class="request-form" data-request-form="REENVIO" hidden>
+                  <h3>Dados para reenvio de boleto</h3>
+                  <div class="fields auto">
+                    <div class="field"><label class="lbl" for="reqReenvioNome">Nome social</label><input type="text" id="reqReenvioNome" data-request-field="Nome social" data-fill="empresa" required></div>
+                    <div class="field"><label class="lbl" for="reqReenvioEmail">E-mail</label><input type="email" id="reqReenvioEmail" data-request-field="E-mail" data-fill="respEmail" required></div>
+                  </div>
+                  <button type="button" class="btn primary" data-generate-request="REENVIO">Gerar e copiar mensagem</button>
+                </div>
+
+                <div class="request-form" data-request-form="PARCELAMENTO" hidden>
+                  <h3>Dados para parcelamento</h3>
+                  <div class="fields auto">
+                    <div class="field"><label class="lbl" for="reqParcelamentoEmpresa">Nome da empresa</label><input type="text" id="reqParcelamentoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoCnpj">CNPJ</label><input type="text" id="reqParcelamentoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoDesconto">Desconto (%)</label><input type="number" id="reqParcelamentoDesconto" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto"><small class="field-hint" data-discount-hint></small></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoParcelas">Quantidade de parcelas</label><input type="number" id="reqParcelamentoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoVenc">Vencimento do parcelamento</label><input type="date" id="reqParcelamentoVenc" data-request-field="Data de vencimento para o parcelamento" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoRespNome">Nome do responsável legal</label><input type="text" id="reqParcelamentoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoRespEmail">E-mail do responsável legal</label><input type="email" id="reqParcelamentoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
+                    <div class="field"><label class="lbl" for="reqParcelamentoRespCpf">CPF do responsável legal</label><input type="text" id="reqParcelamentoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+                  </div>
+                  <button type="button" class="btn primary" data-generate-request="PARCELAMENTO">Gerar e copiar mensagem</button>
+                </div>
+
+                <div class="request-form" data-request-form="DESCONTO" hidden>
+                  <h3>Dados para desconto</h3>
+                  <div class="fields auto">
+                    <div class="field"><label class="lbl" for="reqDescontoEmpresa">Nome da empresa</label><input type="text" id="reqDescontoEmpresa" data-request-field="Nome da empresa" data-fill="empresa" required></div>
+                    <div class="field"><label class="lbl" for="reqDescontoCnpj">CNPJ</label><input type="text" id="reqDescontoCnpj" data-mask="doc" inputmode="numeric" maxlength="18" data-request-field="CNPJ" data-fill="doc" required></div>
+                    <div class="field"><label class="lbl" for="reqDescontoValor">Desconto (%)</label><input type="number" id="reqDescontoValor" min="20" max="50" step="any" inputmode="decimal" data-request-field="Valor do desconto" data-fill="desconto" required><small class="field-hint" data-discount-hint></small></div>
+                    <div class="field"><label class="lbl" for="reqDescontoParcelas">Quantidade de parcelas</label><input type="number" id="reqDescontoParcelas" min="1" max="6" step="1" data-request-field="Quantidade de parcelas"></div>
+                    <div class="field"><label class="lbl" for="reqDescontoVenc">Vencimento do parcelamento</label><input type="date" id="reqDescontoVenc" data-request-field="Data de vencimento para o parcelamento"></div>
+                    <div class="field"><label class="lbl" for="reqDescontoRespNome">Nome do responsável legal</label><input type="text" id="reqDescontoRespNome" data-request-field="Nome do responsável legal" data-fill="respNome" required></div>
+                    <div class="field"><label class="lbl" for="reqDescontoRespEmail">E-mail do responsável legal</label><input type="email" id="reqDescontoRespEmail" data-request-field="E-mail do responsável legal" data-fill="respEmail" required></div>
+                    <div class="field"><label class="lbl" for="reqDescontoRespCpf">CPF do responsável legal</label><input type="text" id="reqDescontoRespCpf" data-mask="cpf" inputmode="numeric" maxlength="14" data-request-field="CPF do responsável legal" data-fill="respCpf" required></div>
+                  </div>
+                  <button type="button" class="btn primary" data-generate-request="DESCONTO">Gerar e copiar mensagem</button>
+                </div>
+              </div>
+              <pre class="preview" id="requestPreview" hidden></pre>
+              <p class="copy-msg" id="quickMsg" role="status"></p>
+            </section>
+              <section class="sim" id="simPanel" aria-label="Simulador de negociação">
+                <h3>Simulador de negociação</h3>
+                <div class="sim-grid">
+                  <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
+                  <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
+                  <div class="sim-card"><span>Valor total atualizado</span><b id="simTot">R$ 0,00</b></div>
+                </div>
+                <div class="sim-ctrl">
+                  <div class="field">
+                    <label class="check" for="simDiscOn"><input type="checkbox" id="simDiscOn"> Aplicar desconto sobre os juros</label>
+                    <div class="sim-row">
+                      <input type="range" id="simDiscRange" step="1" aria-label="Percentual de desconto">
+                      <input type="number" id="simDiscNum" step="0.5" inputmode="decimal" aria-label="Percentual de desconto (%)">
+                      <span>%</span>
+                    </div>
+                    <small class="field-hint" id="simHint"></small>
+                  </div>
+                  <div class="field">
+                    <label class="lbl" for="simParcelas">Parcelas</label>
+                    <select id="simParcelas"></select>
+                  </div>
+                </div>
+                <div class="sim-grid">
+                  <div class="sim-card"><span>Desconto concedido</span><b id="simDesc">R$ 0,00</b></div>
+                  <div class="sim-card"><span>Juros finais</span><b id="simJurFinal">R$ 0,00</b></div>
+                  <div class="sim-card"><span>Valor total negociado</span><b id="simTotNeg">R$ 0,00</b></div>
+                  <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
+                </div>
+                <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
+              </section>
+          </aside>
+        </div>
       </details>
 
       <details class="panel collapsible" id="recordPanel" open>

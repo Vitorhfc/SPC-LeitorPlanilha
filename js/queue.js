@@ -3,6 +3,7 @@ import { $, brl, dateNum, esc, fmt, hasJuros, normSearch, sumOf } from './utils.
 
 export const SORT_OPTIONS = [
   ['sheet', 'Ordem da planilha'],
+  ['sheetRev', 'Ordem da planilha invertida (de baixo para cima)'],
   ['oldest', 'Vencimento mais antigo'],
   ['newest', 'Vencimento mais recente'],
   ['valueDesc', 'Maior valor em aberto'],
@@ -122,6 +123,8 @@ export function computeHidden() {
 
 export const SORTS = {
   sheet: { key: null },
+  // Inversão puramente posicional: o último cliente da planilha vem primeiro.
+  sheetRev: { dir: -1, key: (c) => c.i },
   oldest: { dir: 1, key: (c) => (c.boletos.length ? dateNum(c.boletos[0]) : null) },
   newest: { dir: -1, key: (c) => (c.boletos.length ? dateNum(c.boletos[c.boletos.length - 1]) : null) },
   valueDesc: { dir: -1, key: (c) => (c.boletos.length ? sumOf(c.boletos) : null) },

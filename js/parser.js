@@ -6,8 +6,10 @@ import {
   NAME_RE,
   PHONE_RE,
   TIPO_RE,
+  detectDateOrder,
   fmt,
   normSearch,
+  parseDate,
   titleCase
 } from './utils.js';
 
@@ -89,17 +91,16 @@ function splitHist(str) {
   return m;
 }
 
-function histDate(s) {
+function histDate(s, order) {
   if (!s) return null;
   if (/^\d{5}$/.test(s)) {
     const d = new Date(Date.UTC(1899, 11, 30) + Number(s) * 864e5);
     return { d: d.getUTCDate(), m: d.getUTCMonth() + 1, y: d.getUTCFullYear() };
   }
-  const m = s.match(DATE_RE);
-  return m ? { d: +m[1], m: +m[2], y: +m[3] } : null;
+  return parseDate(s, order);
 }
 
-function buildHist(cells, hc) {
+function buildHist(cells, hc, order) {
   const col = (i) => (i >= 0 ? splitHist(cells[i]) : {});
   const maps = {
     date: col(hc.date),
@@ -115,7 +116,7 @@ function buildHist(cells, hc) {
     .sort((a, b) => a - b)
     .map((n) => ({
       n,
-      date: histDate(maps.date[n]),
+      date: histDate(maps.date[n], order),
       ok: maps.ok[n] || '',
       who: maps.who[n] || '',
       treat: maps.treat[n] || '',
@@ -123,53 +124,22 @@ function buildHist(cells, hc) {
     }));
 }
 
-const cleanCells = (line) => line.split('\t').map((c) => c.trim().replace(/^"|"$/g, '').trim());
+const splitCells = (line) => line.split('\t').map((c) => c.trim().replace(/^"|"$/g, '').trim());
 
-const DATE_TOKEN_RE = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
-
-// O CSV exporta algumas datas como MM/DD/AAAA (ex.: 10/15/2026). Descobre, por coluna, se a coluna
-// tem evidência de MM/DD (mês > 12) e/ou de DD/MM (dia > 12) para decidir o que fazer com datas ambíguas.
-function buildDateFixer(rawLines, histDateCol) {
-  const stats = new Map();
-  const isDateCol = (c, col) => DATE_RE.test(c) || col === histDateCol;
-
+// Varre a planilha toda antes de interpretar: decide DD/MM ou MM/DD separadamente para o vencimento e para o histórico.
+function detectOrders(rawLines, histCols) {
+  const venc = [];
+  const hist = [];
   rawLines.forEach((line) => {
-    cleanCells(line).forEach((c, col) => {
-      if (!isDateCol(c, col)) return;
-      for (const m of c.matchAll(DATE_TOKEN_RE)) {
-        const a = +m[1];
-        const b = +m[2];
-        const st = stats.get(col) || { dmy: 0, mdy: 0 };
-        if (a <= 12 && b > 12) st.mdy++;
-        else if (a > 12 && b <= 12) st.dmy++;
-        stats.set(col, st);
-      }
-    });
+    const cells = splitCells(line);
+    const di = cells.findIndex((c) => DATE_RE.test(c));
+    if (di >= 0) venc.push(cells[di]);
+    if (histCols && histCols.date >= 0 && cells[histCols.date]) {
+      const m = splitHist(cells[histCols.date]);
+      Object.keys(m).forEach((k) => hist.push(m[k]));
+    }
   });
-
-  return function fix(c, col) {
-    const res = { text: c, fixed: false, ambiguous: false };
-    if (!isDateCol(c, col)) return res;
-    const st = stats.get(col) || { dmy: 0, mdy: 0 };
-    const mdyCol = st.mdy > st.dmy;
-    const mixed = st.mdy > 0 && st.dmy > 0;
-
-    res.text = c.replace(DATE_TOKEN_RE, (tok, x, y, yr) => {
-      const a = +x;
-      const b = +y;
-      let swap = false;
-      if (a <= 12 && b > 12) {
-        swap = true; // impossível como DD/MM
-      } else if (a <= 12 && b <= 12 && a !== b) {
-        if (mdyCol) swap = true;
-        if (mixed) res.ambiguous = true;
-      }
-      if (!swap) return tok;
-      res.fixed = true;
-      return `${y}/${x}/${yr}`;
-    });
-    return res;
-  };
+  return { venc: detectDateOrder(venc), hist: detectDateOrder(hist) };
 }
 
 export function parseSheetText(text) {
@@ -179,17 +149,15 @@ export function parseSheetText(text) {
   let used = 0;
   let skipped = 0;
   let maxCols = 0;
-  let datesFixed = 0;
-  let datesAmbiguous = 0;
 
   const rawLines = text.split(/\r?\n/);
   const contactCols = findContactCols(rawLines);
   const histCols = findHistCols(rawLines);
   const groupCol = findGroupCol(rawLines);
-  const fixDate = buildDateFixer(rawLines, histCols ? histCols.date : -1);
+  const orders = detectOrders(rawLines, histCols);
 
   rawLines.forEach((line, ln) => {
-    const cells = cleanCells(line);
+    const cells = splitCells(line);
     let last = cells.length;
     while (last > 0 && !cells[last - 1]) last--;
     if (last === 0) {
@@ -199,18 +167,7 @@ export function parseSheetText(text) {
     cells.length = last;
     if (last > maxCols) maxCols = last;
 
-    let lineFixed = false;
-    let lineAmbiguous = false;
-    cells.forEach((c, i) => {
-      const r = fixDate(c, i);
-      cells[i] = r.text;
-      if (r.fixed) lineFixed = true;
-      if (r.ambiguous) lineAmbiguous = true;
-    });
-    if (lineFixed) datesFixed++;
-    if (lineAmbiguous) datesAmbiguous++;
-
-    const di = cells.findIndex((c) => DATE_RE.test(c));
+    const di = cells.findIndex((c) => parseDate(c, orders.venc.order));
     let notaIdx = -1;
     let tipo = '';
     let nota = '';
@@ -293,7 +250,7 @@ export function parseSheetText(text) {
       cl.worked = true;
     }
     if (histCols && di >= 0 && !cl.hist.length) {
-      cl.hist = buildHist(cells, histCols);
+      cl.hist = buildHist(cells, histCols, orders.hist.order);
     }
 
     lines.push({ n: ln + 1, cells, st: 'ok', ci: cl.i, key, nameIdx: best.idx, dateIdx: di });
@@ -305,8 +262,7 @@ export function parseSheetText(text) {
     });
 
     if (di >= 0) {
-      const dm = cells[di].match(DATE_RE);
-      const venc = { d: +dm[1], m: +dm[2], y: +dm[3] };
+      const venc = parseDate(cells[di], orders.venc.order);
       const vals = cells
         .filter((c) => MONEY_RE.test(c))
         .map((c) => (/\d/.test(c) ? Number(c.replace(/[R$\s.]/g, '').replace(',', '.')) : 0));
@@ -346,5 +302,5 @@ export function parseSheetText(text) {
     cl.nm = titleCase(cl.name.split(' ')[0] || '');
   });
 
-  return { clients: order, used, skipped, lines, maxCols, datesFixed, datesAmbiguous };
+  return { clients: order, used, skipped, lines, maxCols, dateOrder: orders.venc };
 }

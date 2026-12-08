@@ -4,7 +4,7 @@
 body { background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--font-body); }
 
 .page {
-  max-width: 1280px; margin: 0 auto; padding-block: 20px 40px;
+  max-width: 1560px; margin: 0 auto; padding-block: 20px 40px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -24,6 +24,9 @@ input[type="text"], input[type="search"], input[type="date"], input[type="email"
   font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
   border-radius: 6px; padding: 8px 10px; min-width: 0; width: 100%;
 }
+/* Mesma altura em todos os campos de uma linha (date/select/text variam por navegador) */
+input[type="text"], input[type="search"], input[type="date"], input[type="email"], input[type="number"], select { height: 40px; }
+textarea { line-height: 1.45; }
 .settings .field { width: 220px; }
 .settings .icon-btn { width: 40px; height: 40px; }
 
@@ -66,8 +69,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 
 /* Telas largas: lista/ferramentas fixas à esquerda, atendimento à direita */
 @media (min-width: 1000px) {
-  .layout { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
-  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
+  .layout { grid-template-columns: clamp(320px, 26vw, 360px) minmax(0, 1fr); align-items: start; }
+  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
 }
 /* Telas estreitas: ordem natural de uso (importar > clientes > atendimento > contadores) */
 @media (max-width: 999px) {
