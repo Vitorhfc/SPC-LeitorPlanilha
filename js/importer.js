@@ -113,29 +113,30 @@ function pickSheet(wb) {
   return wb.SheetNames[0];
 }
 
-export function initImporter(onImported) {
+export function initImporter(onImported, onFail) {
   const fileInput = $('fileInput');
   $('btnImport').addEventListener('click', () => fileInput.click());
 
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files[0];
-    if (!f) return;
+  const fail = (msg) => {
+    $('status').textContent = msg;
+    if (onFail) onFail(msg);
+  };
 
+  function importFile(f) {
     const reader = new FileReader();
     reader.onload = () => {
       let rows;
       let where = '';
       if (/\.(xlsx|xlsm|xls)$/i.test(f.name)) {
         if (typeof window.XLSX === 'undefined') {
-          $('status').textContent =
-            'Não consegui carregar o leitor de Excel (precisa de internet). Tente de novo ou importe um .csv.';
+          fail('Não consegui carregar o leitor de Excel (precisa de internet). Tente de novo ou importe um .csv.');
           return;
         }
         let wb;
         try {
           wb = window.XLSX.read(reader.result, { type: 'array', cellNF: true });
         } catch {
-          $('status').textContent = 'Não consegui abrir esse arquivo Excel.';
+          fail('Não consegui abrir esse arquivo Excel.');
           return;
         }
         const picked = pickSheet(wb);
@@ -152,11 +153,15 @@ export function initImporter(onImported) {
 
       onImported(tsv, f.name, where);
     };
-
-    reader.onerror = () => {
-      $('status').textContent = 'Não foi possível ler o arquivo.';
-    };
+    reader.onerror = () => fail('Não foi possível ler o arquivo.');
     reader.readAsArrayBuffer(f);
+  }
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (f) importFile(f);
     fileInput.value = '';
   });
+
+  return { importFile };
 }

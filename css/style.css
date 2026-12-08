@@ -3,6 +3,10 @@
 @import url("./base.css");
 @import url("./components.css");
 @import url("./modules.css");
+@import url("./roteiro.css");
 @import url("./viewer.css");
 @import url("./filters.css");
+@import url("./registro.css");
+@import url("./cliente.css");
+@import url("./welcome.css");
 @import url("./utilities.css");

@@ -109,7 +109,8 @@ Para arquivos CSV, TSV e TXT, o sistema tenta detectar automaticamente o separad
 .
 ├── index.html
 ├── css/
-│   └── style.css
+│   ├── style.css
+│   └── roteiro.css        # Aba Roteiro (grupos)
 └── js/
     ├── App.js             # Inicializacao e orquestracao da interface
     ├── state.js           # Estado global e preferencias do navegador

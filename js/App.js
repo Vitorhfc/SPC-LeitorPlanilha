@@ -2,6 +2,7 @@ import { copyText, say } from './clipboard.js';
 import { initCounters, registerClientProgress } from './counters.js';
 import { renderHistory } from './history.js';
 import { initImporter } from './importer.js';
+import { initWelcome } from './welcome.js';
 import { parseSheetText } from './parser.js';
 import {
   SORT_OPTIONS,
@@ -15,12 +16,14 @@ import {
   prevIndex,
   renderClientList
 } from './queue.js';
-import { initRecords, refreshTime, resetContact, syncContactPerson } from './records.js';
+import { initRecords, refreshTime, resetContact } from './records.js';
 import { initRequests } from './requests.js';
 import { getScriptPlainText, initSim, renderScript } from './scriptBuilder.js';
-import { getStorage, resetSim, setStorage, state } from './state.js';
+import { getStorage, removeStorage, resetSim, setStorage, state } from './state.js';
 import { $, brl, daysLate, esc, fmt, hasJuros, money, sumOf } from './utils.js';
 import { buildView, initViewer, syncFilterForm } from './viewer.js';
+
+let welcome;
 
 function setTab(name) {
   document.querySelector('.main').dataset.tab = name;
@@ -57,8 +60,7 @@ function renderClient() {
   $('histPanel').hidden = hiddenByFilter;
   empty.hidden = !!c;
   $('clientBody').hidden = !c;
-  $('scriptPanel').hidden = !c;
-  $('requestPanel').hidden = !c;
+  $('rotTab').hidden = !c;
   renderHistory();
 
   const hasNext = nextIndex() >= 0;
@@ -79,6 +81,8 @@ function renderClient() {
   $('em').value = c.email;
   $('ph').value = c.phone;
 
+  // Coluna Tipo só ocupa espaço quando algum boleto traz esse dado
+  $('boletos').closest('table').classList.toggle('no-tipo', !c.boletos.some((b) => b.tipo));
   $('boletos').innerHTML = c.boletos
     .map((b, i) => {
       const d = daysLate(b);
@@ -87,7 +91,7 @@ function renderClient() {
       else if (d === 0) chip = '<span class="chip soon">vence hoje</span>';
       else chip = `<span class="chip soon">vence em ${-d} ${d === -1 ? 'dia' : 'dias'}</span>`;
 
-      return `<tr><td><input type="checkbox" data-i="${i}"${b.include ? ' checked' : ''} aria-label="Incluir boleto de ${fmt(b.venc)}"></td><td>${fmt(b.venc)}</td><td>${esc(b.tipo || '—')}</td><td class="mono">${esc(b.nota || '—')}</td><td class="num">${money(b.titulo)}</td><td class="num">${money(b.juros)}</td><td class="num">${money(b.valor)}</td><td>${chip}</td></tr>`;
+      return `<tr><td class="c-inc"><input type="checkbox" data-i="${i}"${b.include ? ' checked' : ''} aria-label="Incluir boleto de ${fmt(b.venc)}"></td><td data-l="Vencimento">${fmt(b.venc)}</td><td data-l="Tipo">${esc(b.tipo || '—')}</td><td class="mono" data-l="Nota">${esc(b.nota || '—')}</td><td class="num" data-l="Título">${money(b.titulo)}</td><td class="num" data-l="Juros">${money(b.juros)}</td><td class="num" data-l="Atualizado">${money(b.valor)}</td><td class="c-sit">${chip}</td></tr>`;
     })
     .join('');
 
@@ -164,6 +168,7 @@ function onFiltersChanged() {
 }
 
 function doParse() {
+  state.sheetRestored = false;
   const prevKey = state.clients[state.sel] ? state.clients[state.sel].key : null;
   const res = parseSheetText($('paste').value);
 
@@ -189,20 +194,33 @@ function doParse() {
     computeOrder();
   }
 
-  let s = `${res.used} ${res.used === 1 ? 'linha lida' : 'linhas lidas'} · ${state.clients.length} ${state.clients.length === 1 ? 'cliente' : 'clientes'}`;
-  if (res.skipped) {
-    s += ` · ${res.skipped} ${res.skipped === 1 ? 'linha ignorada' : 'linhas ignoradas'} (sem nome de cliente ou vencimento)`;
-  }
-  if (res.dateOrder && res.dateOrder.order === 'mdy') {
-    s += ' · vencimentos lidos como MM/DD/AAAA (detectado na planilha)';
-  }
-  $('status').textContent = $('paste').value.trim() ? s : '';
+  $('status').textContent = '';
 
   renderClientList();
   renderClient();
   renderScript();
   syncFilterForm(filterStats);
   if (!state.clients.length) $('sheetPanel').open = true;
+  persistSheet();
+  welcome.sync(state.clients.length);
+}
+
+const SHEET_KEY = 'rc-planilha';
+const KEEP_SHEET_KEY = 'rc-manter-planilha';
+
+// Grava (ou apaga) a planilha colada/importada no localStorage, conforme a opção das preferências.
+function persistSheet() {
+  if (!$('keepSheet').checked) return;
+  const txt = $('paste').value;
+  if (!txt.trim()) {
+    removeStorage(SHEET_KEY);
+    return;
+  }
+  try {
+    localStorage.setItem(SHEET_KEY, txt);
+  } catch {
+    $('status').textContent += ' · Planilha grande demais para salvar no navegador.';
+  }
 }
 
 function withBusy(fn) {
@@ -339,10 +357,12 @@ function bindEvents() {
     if (t) setTab(t.dataset.tab);
   });
   $('btnClear').addEventListener('click', () => {
+    const hadData = state.clients.length > 0;
     $('paste').value = '';
     $('clientSearch').value = '';
+    if (hadData) welcome.reopen();
     doParse();
-    $('paste').focus();
+    if (!hadData) $('paste').focus();
   });
 
   $('clientSearch').addEventListener('input', renderClientList);
@@ -386,9 +406,15 @@ function bindEvents() {
     renderClient();
   });
 
+  $('keepSheet').addEventListener('change', () => {
+    const on = $('keepSheet').checked;
+    setStorage(KEEP_SHEET_KEY, on ? '1' : '0');
+    if (on) persistSheet();
+    else removeStorage(SHEET_KEY);
+  });
+
   $('agent').addEventListener('input', () => {
     setStorage('rc-agente', $('agent').value);
-    syncContactPerson();
     renderScript();
   });
 
@@ -427,15 +453,26 @@ function init() {
   const savedAgent = getStorage('rc-agente');
   if (savedAgent) $('agent').value = savedAgent;
   $('skipWorked').checked = getStorage('rc-pular-trabalhados') === '1';
+  $('keepSheet').checked = getStorage(KEEP_SHEET_KEY) === '1';
+  const savedSheet = $('keepSheet').checked ? getStorage(SHEET_KEY) : null;
+  if (savedSheet) $('paste').value = savedSheet;
 
   initRecords(() => setTab('registro'));
-  syncContactPerson();
   initRequests();
   initSim();
   initCounters();
   initViewer(onFiltersChanged, pickClient);
 
-  initImporter((tsv, fileName, where) => {
+  let importer;
+  welcome = initWelcome({
+    onFile: (f) => importer.importFile(f),
+    onPaste: () => {
+      $('sheetPanel').open = true;
+      $('paste').focus();
+    }
+  });
+
+  importer = initImporter((tsv, fileName, where) => {
     $('paste').value = tsv;
     state.clients = [];
     state.sel = 0;
@@ -444,12 +481,15 @@ function init() {
       doParse();
       resetContact();
       collapseSheetIfLoaded();
-      $('status').textContent = `Importado: ${fileName}${where} · ${$('status').textContent}`;
     });
-  });
+  }, (msg) => welcome.fail(msg));
 
   bindEvents();
   doParse();
+  if (savedSheet) {
+    collapseSheetIfLoaded();
+    state.sheetRestored = true;
+  }
 }
 
 init();

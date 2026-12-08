@@ -67,10 +67,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .side, .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-/* Telas largas: lista/ferramentas fixas à esquerda, atendimento à direita */
+/* Telas largas: lista/ferramentas à esquerda, atendimento à direita. A lateral rola junto com a página (sem barra própria) */
 @media (min-width: 1000px) {
   .layout { grid-template-columns: clamp(320px, 26vw, 360px) minmax(0, 1fr); align-items: start; }
-  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
 }
 /* Telas estreitas: ordem natural de uso (importar > clientes > atendimento > contadores) */
 @media (max-width: 999px) {

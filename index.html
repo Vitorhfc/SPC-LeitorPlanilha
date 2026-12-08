@@ -10,6 +10,61 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="w-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <header class="w-top">
+    <div class="w-brand">
+      <span class="w-logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Roteiro de cobrança</span>
+    </div>
+    <button type="button" class="icon-btn theme-btn" id="wTheme" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </header>
+
+  <main class="w-main">
+    <section class="w-copy">
+      <h1 id="wTitle" class="w-in" style="--d:0">Anexe a <mark>planilha</mark> de inadimplência</h1>
+      <p class="w-lead w-in" style="--d:1">O painel lê o arquivo aqui no navegador e separa clientes, boletos, histórico e contato atual. O arquivo não é enviado para nenhum servidor.</p>
+      <ul class="w-points">
+        <li class="w-in" style="--d:2"><b>Clientes e boletos</b><span>Agrupa por CPF/CNPJ e organiza vencimento, nota, valor e juros.</span></li>
+        <li class="w-in" style="--d:3"><b>Histórico de contatos</b><span>Traz as tratativas anteriores para dentro de cada cliente.</span></li>
+        <li class="w-in" style="--d:4"><b>Roteiro pronto</b><span>Abertura, simulador de negociação e registros já preenchidos.</span></li>
+      </ul>
+    </section>
+
+    <section class="w-stage w-in" id="wStage" style="--d:2">
+      <div class="w-folder" id="wFolder">
+        <div class="w-tabs" aria-hidden="true">
+          <span class="w-tab" style="--i:0">Clientes</span>
+          <span class="w-tab" style="--i:1">Boletos</span>
+          <span class="w-tab" style="--i:2">Histórico</span>
+          <span class="w-tab" style="--i:3">Contato</span>
+          <span class="w-tab" style="--i:4">Roteiro</span>
+        </div>
+        <div class="w-card" id="wDrop">
+          <svg class="w-dash" aria-hidden="true"><rect x="1" y="1" rx="14" ry="14"/></svg>
+          <div class="w-body">
+            <div class="w-ico" aria-hidden="true">
+              <svg class="i-up" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 14.5l3-3 3 3"/></svg>
+              <svg class="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 3 3 5-6"/></svg>
+              <svg class="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.01"/></svg>
+            </div>
+            <h2 id="wTitleTxt">Solte a planilha aqui</h2>
+            <p class="w-hint" id="wHint">Arquivos .xlsx, .xlsm, .xls ou .csv</p>
+            <div class="w-bar" aria-hidden="true"><i></i></div>
+            <button type="button" class="w-pick" id="wPick">Escolher arquivo</button>
+            <button type="button" class="w-skip" id="wSkip">ou colar as linhas copiadas da planilha</button>
+          </div>
+        </div>
+      </div>
+      <p class="w-msg" id="wMsg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <input type="file" id="wInput" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" hidden>
+</div>
+
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -25,6 +80,7 @@
           <div class="toggles">
             <label class="check" for="withNF"><input type="checkbox" id="withNF" checked> Mostrar nº da nota</label>
             <label class="check" for="skipWorked"><input type="checkbox" id="skipWorked"> Pular clientes já trabalhados</label>
+            <label class="check" for="keepSheet"><input type="checkbox" id="keepSheet"> Manter a planilha salva neste navegador</label>
           </div>
           <h3>Regras de negociação</h3>
           <div class="neg-settings" role="group" aria-label="Regras de negociação">
@@ -136,7 +192,9 @@
         <p class="empty" id="emptyState" hidden>Cole ou importe a planilha para começar. Cada linha precisa ter o nome do cliente (com CNPJ ou CPF antes do nome, quando houver) e a data de vencimento do boleto.</p>
         <div id="clientBody">
           <div class="cl-head"><h2 id="cName"></h2><span class="chip done" id="cWorked" hidden>Já trabalhado</span><span class="doc" id="cDoc"></span><span class="doc" id="cPos"></span></div>
-          <div class="fields">
+          <section class="cl-sec" aria-labelledby="secContato">
+            <h3 class="sec-t" id="secContato">Dados de contato</h3>
+          <div class="fields cl-fields">
             <div class="field"><label class="lbl" for="nm">Como chamar o cliente</label><input type="text" id="nm" autocomplete="off"></div>
             <div class="field"><label class="lbl" for="em">E-mail na base</label><input type="text" id="em" autocomplete="off"></div>
             <div class="field">
@@ -148,6 +206,9 @@
               </div>
             </div>
           </div>
+          </section>
+          <section class="cl-sec" aria-labelledby="secBoletos">
+            <div class="sec-h"><h3 class="sec-t" id="secBoletos">Boletos</h3><span class="doc">Desmarque o que não entra no roteiro</span></div>
           <div class="tbl-wrap">
             <table>
               <thead><tr><th><span class="sr">Incluir</span></th><th>Vencimento</th><th>Tipo</th><th>Nota</th><th class="num">Título</th><th class="num">Juros</th><th class="num">Atualizado</th><th>Situação</th></tr></thead>
@@ -155,6 +216,7 @@
             </table>
           </div>
           <p class="totals" id="totals"></p>
+          </section>
         </div>
       </details>
 
@@ -168,38 +230,20 @@
         <div id="histAll" hidden></div>
       </details>
 
-      <details class="panel collapsible" id="scriptPanel" open>
-        <summary class="panel-h"><h2>Roteiro de ligação</h2></summary>
-        <div class="btns right mb-12">
-          <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
-          <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
-        </div>
-        <div class="script-layout">
-          <div class="script-main">
-            <div id="scriptBody"></div>
-            <p class="copy-msg" id="copyMsg" role="status"></p>
-            <details class="tips">
-              <summary>Dicas para a célula de cobrança</summary>
-              <ul>
-                <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
-                <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
-                <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
-                <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
-                <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
-                <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
-              </ul>
-            </details>
-          </div>
-          <aside class="script-tools" aria-label="Ferramentas de negociação">
-            <section class="req-box" id="requestPanel" aria-label="Pedido ao setor">
-              <h3>Pedido ao setor</h3>
-              <div class="btns">
-                <button type="button" class="btn primary" data-request="PARCELAMENTO">Parcelamento</button>
-                <button type="button" class="btn primary" data-request="DESCONTO">Desconto</button>
-                <button type="button" class="btn primary" data-request="REENVIO">Reenvio de boleto</button>
-              </div>
-
-              <div id="requestForms">
+      <div class="rot" id="rotTab">
+        <div class="rot-top">
+          <section class="panel group req-panel" id="requestPanel" aria-labelledby="reqTitle">
+            <header class="group-h">
+              <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <div class="g-tt"><h2 id="reqTitle">Pedido ao setor</h2><p class="g-sub">Escolha o tipo, confira os dados e copie a mensagem.</p></div>
+              <span class="chip fixed">Sempre visível</span>
+            </header>
+            <div class="req-types" role="group" aria-label="Tipo de pedido">
+              <button type="button" class="req-type" data-request="PARCELAMENTO" aria-pressed="false"><b>Parcelamento</b><small>Dividir em parcelas</small></button>
+              <button type="button" class="req-type" data-request="DESCONTO" aria-pressed="false"><b>Desconto</b><small>Abater juros</small></button>
+              <button type="button" class="req-type" data-request="REENVIO" aria-pressed="false"><b>Reenvio de boleto</b><small>Boleto atualizado</small></button>
+            </div>
+            <div id="requestForms">
                 <div class="request-form" data-request-form="REENVIO" hidden>
                   <h3>Dados para reenvio de boleto</h3>
                   <div class="fields auto">
@@ -239,11 +283,17 @@
                   <button type="button" class="btn primary" data-generate-request="DESCONTO">Gerar e copiar mensagem</button>
                 </div>
               </div>
-              <pre class="preview" id="requestPreview" hidden></pre>
-              <p class="copy-msg" id="quickMsg" role="status"></p>
-            </section>
-              <section class="sim" id="simPanel" aria-label="Simulador de negociação">
-                <h3>Simulador de negociação</h3>
+            <pre class="preview" id="requestPreview" hidden></pre>
+            <p class="copy-msg" id="quickMsg" role="status"></p>
+          </section>
+
+          <details class="panel group collapsible tool-panel" id="simPanel" open>
+            <summary class="group-h">
+              <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg></span>
+              <div class="g-tt"><h2>Simulador de negociação</h2><p class="g-sub">Desconto sobre os juros e valor das parcelas.</p></div>
+              <span class="g-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="group-body" id="simBody">
                 <div class="sim-grid">
                   <div class="sim-card"><span>Total dos títulos (principal)</span><b id="simTit">R$ 0,00</b></div>
                   <div class="sim-card"><span>Total de juros</span><b id="simJur">R$ 0,00</b></div>
@@ -271,41 +321,87 @@
                   <div class="sim-card hi"><span id="simParcLbl">Valor de cada parcela</span><b id="simParc">R$ 0,00</b></div>
                 </div>
                 <div class="btns right mt-12"><button type="button" class="btn sm" id="simReset">Limpar simulação</button></div>
-              </section>
-          </aside>
+              </div>
+          </details>
         </div>
-      </details>
+
+        <details class="panel group collapsible" id="scriptPanel" open>
+          <summary class="group-h">
+            <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span>
+            <div class="g-tt"><h2>Roteiro de ligação</h2><p class="g-sub">Texto pronto com os dados do cliente selecionado.</p></div>
+            <span class="g-toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="group-body">
+            <div class="script-bar">
+              <button type="button" class="btn" id="copyOpen">Copiar abertura</button>
+              <button type="button" class="btn primary" id="copyAll">Copiar roteiro</button>
+            </div>
+            <div id="scriptBody"></div>
+            <p class="copy-msg" id="copyMsg" role="status"></p>
+            <details class="tips">
+              <summary>Dicas para a célula de cobrança</summary>
+              <ul>
+                <li>Evite palavras pesadas. Troque “dívida”, “devedor” e “inadimplente” por “pendência financeira”, “regularização de cadastro” ou “mensalidade em aberto”.</li>
+                <li>Lembre o cliente de que o plano de saúde é o benefício mais valorizado pelos colaboradores. Ficar sem ele gera problema de clima organizacional e passivo trabalhista em caso de acidentes.</li>
+                <li>Facilite o pagamento: use o grupo do WhatsApp para mandar o boleto no mesmo momento do atendimento.</li>
+                <li>Se o cliente tiver dificuldade para acessar o portal da empresa, peça que escreva para re@paranaclinicas.com.br e envie o boleto por e-mail mesmo assim.</li>
+                <li>Régua de tentativas: não ligue 5 vezes seguidas no mesmo dia. Alterne horários, por exemplo uma ligação de manhã e outra no fim do dia.</li>
+                <li>Registre todos os contatos na planilha. Se o cliente disse “sexta às 14h”, ligue na sexta às 15h caso o pagamento não conste. Cobrança é consistência.</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+      </div>
 
       <details class="panel collapsible" id="recordPanel" open>
         <summary class="panel-h">
           <h2>Gerar registros de contato</h2>
           <span class="doc">Controle externo + controle interno</span>
         </summary>
-        <p class="sub mb-14">Preencha o resultado da ligação. O sistema monta as linhas para as duas planilhas, usando o cliente selecionado e os boletos marcados acima.</p>
-        <div class="fields">
-          <div class="field"><label class="lbl" for="contactDate">Data do contato</label><input type="date" id="contactDate"></div>
-          <div class="field"><label class="lbl" for="contactTime">Hora do contato</label><input type="text" id="contactTime" placeholder="HH:MM"></div>
-          <div class="field"><label class="lbl" for="contactSuccess">Sucesso no contato?</label><select id="contactSuccess"><option>NÃO</option><option>SIM</option></select></div>
-          <div class="field"><label class="lbl" for="contactPerson">Pessoa de contato</label><input type="text" id="contactPerson" autocomplete="off"></div>
-          <div class="field"><label class="lbl" for="contactSituation">Situação (controle externo)</label><select id="contactSituation"><option>CONTATO NÃO EFETIVO</option><option>CONTATO EFETIVO</option></select></div>
-          <div class="field"><label class="lbl" for="contactObservation">Observação</label><input type="text" id="contactObservation" list="observationOptions" value="CAIXA POSTAL"><datalist id="observationOptions"><option value="CAIXA POSTAL"><option value="TELEFONE INCORRETO"><option value="LIGAÇÃO MUDA"><option value="DESLIGOU A LIGAÇÃO"><option value="NEGOCIAÇÃO"><option value="ACEITE"></datalist></div>
-          <div class="field span-all"><label class="lbl" for="contactTreatment">Tratativa</label><select id="contactTreatment"><option value="">(sem tratativa)</option><option>1 - RESPONSÁVEL INFORMA QUE O PAGAMENTO JÁ FOI REALIZADO.</option><option>2 - RESPONSÁVEL INFORMA QUE O PAGAMENTO IRÁ SER REALIZADO.</option><option>3 - RESPONSÁVEL INFORMA QUE O PAGAMENTO NÃO SERÁ REALIZADO.</option><option>4 - TELEFONE INCORRETO, NÃO CONHECE O CONTATO.</option><option>5 - TELEFONE INCORRETO, NÚMERO DESCONHECIDO.</option><option>6 - REENVIO DE BOLETO ATUALIZADO.</option><option>7 - INFORMA NOVO TELEFONE PARA CONTATO.</option><option>8 - SOLICITAÇÃO DE DESCONTO</option><option>9 - SOLICITAÇÃO DE PARCELAMENTO</option></select></div>
+        <p class="sub rec-intro">Preencha o resultado da ligação. O sistema monta as linhas para as duas planilhas, usando o cliente selecionado e os boletos marcados na aba Cliente.</p>
+
+        <div class="rec-form">
+          <fieldset class="rec-group">
+            <legend>Contato</legend>
+            <div class="rec-fields cols-2">
+              <div class="field"><label class="lbl" for="contactDate">Data do contato</label><input type="date" id="contactDate"></div>
+              <div class="field"><label class="lbl" for="contactTime">Hora do contato</label><input type="text" id="contactTime" placeholder="HH:MM"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rec-group">
+            <legend>Resultado</legend>
+            <div class="rec-fields cols-3">
+              <div class="field"><label class="lbl" for="contactSuccess">Sucesso no contato?</label><select id="contactSuccess"><option>NÃO</option><option>SIM</option></select></div>
+              <div class="field"><label class="lbl" for="contactSituation">Situação (controle externo)</label><select id="contactSituation"><option>CONTATO NÃO EFETIVO</option><option>CONTATO EFETIVO</option></select></div>
+              <div class="field"><label class="lbl" for="contactObservation">Observação</label><input type="text" id="contactObservation" list="observationOptions" value="CAIXA POSTAL"><datalist id="observationOptions"><option value="CAIXA POSTAL"><option value="TELEFONE INCORRETO"><option value="LIGAÇÃO MUDA"><option value="DESLIGOU A LIGAÇÃO"><option value="NEGOCIAÇÃO"><option value="ACEITE"></datalist></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rec-group">
+            <legend>Tratativa</legend>
+            <div class="rec-fields">
+              <div class="field"><label class="lbl" for="contactTreatment">Tratativa aplicada</label><select id="contactTreatment"><option value="">(sem tratativa)</option><option>1 - RESPONSÁVEL INFORMA QUE O PAGAMENTO JÁ FOI REALIZADO.</option><option>2 - RESPONSÁVEL INFORMA QUE O PAGAMENTO IRÁ SER REALIZADO.</option><option>3 - RESPONSÁVEL INFORMA QUE O PAGAMENTO NÃO SERÁ REALIZADO.</option><option>4 - TELEFONE INCORRETO, NÃO CONHECE O CONTATO.</option><option>5 - TELEFONE INCORRETO, NÚMERO DESCONHECIDO.</option><option>6 - REENVIO DE BOLETO ATUALIZADO.</option><option>7 - INFORMA NOVO TELEFONE PARA CONTATO.</option><option>8 - SOLICITAÇÃO DE DESCONTO</option><option>9 - SOLICITAÇÃO DE PARCELAMENTO</option></select></div>
+            </div>
+          </fieldset>
+
+          <div class="rec-actions">
+            <button type="button" class="btn primary" id="generateRecords">Gerar conteúdo das duas tabelas</button>
+            <p class="status" id="recordStatus" role="status"></p>
+          </div>
         </div>
-        <div class="btns">
-          <button type="button" class="btn primary" id="generateRecords">Gerar conteúdo das duas tabelas</button>
-        </div>
-        <p class="status" id="recordStatus" role="status"></p>
+
         <div class="out-grid">
-        <div class="blk">
-          <h3>Controle externo — colunas finais</h3>
-          <textarea id="internalOutput" class="preview out" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
-          <div class="btns mt-12"><button type="button" class="btn copy" id="copyInternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar linha(s) externa(s)</button></div>
-        </div>
-        <div class="blk">
-          <h3>Controle interno</h3>
-          <textarea id="externalOutput" class="preview out out-sm" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
-          <div class="btns mt-12"><button type="button" class="btn copy" id="copyExternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar registro interno</button></div>
-        </div>
+          <section class="out-card" aria-labelledby="extTitle">
+            <h3 id="extTitle">Controle externo <small>colunas finais</small></h3>
+            <textarea id="internalOutput" class="preview out" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
+            <div class="btns"><button type="button" class="btn copy" id="copyInternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar linha(s) externa(s)</button></div>
+          </section>
+          <section class="out-card" aria-labelledby="intTitle">
+            <h3 id="intTitle">Controle interno</h3>
+            <textarea id="externalOutput" class="preview out out-sm" readonly placeholder="O conteúdo será gerado aqui, separado por tabulações."></textarea>
+            <div class="btns"><button type="button" class="btn copy" id="copyExternal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar registro interno</button></div>
+          </section>
         </div>
       </details>
     </section>

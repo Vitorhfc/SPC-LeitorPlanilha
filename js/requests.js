@@ -133,6 +133,7 @@ export function resetRequestForms() {
       h.textContent = '';
     });
   });
+  document.querySelectorAll('[data-request]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   $('requestPreview').textContent = '';
   $('requestPreview').hidden = true;
   $('quickMsg').textContent = '';
@@ -149,6 +150,7 @@ export function initRequests() {
     const requestButton = e.target.closest('[data-request]');
     if (requestButton) {
       const kind = requestButton.getAttribute('data-request');
+      document.querySelectorAll('[data-request]').forEach((b) => b.setAttribute('aria-pressed', String(b === requestButton)));
       document.querySelectorAll('[data-request-form]').forEach((form) => {
         form.hidden = form.getAttribute('data-request-form') !== kind;
       });

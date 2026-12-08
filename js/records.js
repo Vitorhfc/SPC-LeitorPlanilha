@@ -9,14 +9,8 @@ const INTERNAL_TREATMENT_OBS = {
   '9 - SOLICITAÇÃO DE PARCELAMENTO': 'SOLICITAÇÃO DE PARCELAMENTO'
 };
 
-let personTouched = false;
 let timeTouched = false;
 let dateTouched = false;
-
-export function syncContactPerson() {
-  if (personTouched) return;
-  $('contactPerson').value = $('agent').value.trim().toLocaleUpperCase('pt-BR');
-}
 
 export function refreshTime() {
   // A página pode ficar aberta de um dia para o outro: data e hora seguem o relógio enquanto o operador não editar.
@@ -50,7 +44,8 @@ export function generateRecords() {
   const date = dateFromInput($('contactDate').value);
   const time = $('contactTime').value.trim() || '--:--';
   const success = $('contactSuccess').value;
-  const person = $('contactPerson').value.trim();
+  // A coluna "pessoa de contato" da planilha interna usa o nome do atendente.
+  const person = $('agent').value.trim().toLocaleUpperCase('pt-BR');
   const treatment = $('contactTreatment').value.trim();
   const situation = $('contactSituation').value;
   const observation = $('contactObservation').value.trim();
@@ -89,7 +84,6 @@ function repeatLastContact(showRecordTab) {
 
   dateTouched = false;
   refreshTime();
-  syncContactPerson();
   $('contactSuccess').value = /^SIM/i.test(last.ok) ? 'SIM' : 'NÃO';
   $('contactSituation').value = $('contactSuccess').value === 'SIM' ? 'CONTATO EFETIVO' : 'CONTATO NÃO EFETIVO';
   $('contactTreatment').value = matchTreatment(last.treat);
@@ -105,15 +99,11 @@ export function initRecords(showRecordTab = () => {}) {
   $('contactDate').value = isoToday();
   refreshTime();
 
-  $('contactPerson').addEventListener('input', () => {
-    personTouched = true;
-  });
-
   $('contactDate').addEventListener('input', () => {
     dateTouched = $('contactDate').value !== '';
   });
 
-  ['contactPerson', 'contactObservation'].forEach((id) => {
+  ['contactObservation'].forEach((id) => {
     const field = $(id);
     field.value = field.value.toLocaleUpperCase('pt-BR');
     field.addEventListener('input', () => {

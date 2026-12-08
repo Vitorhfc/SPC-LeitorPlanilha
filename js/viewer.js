@@ -99,6 +99,7 @@ function updateViewerSummary() {
     state.workedMode === 'hide' ? Math.max(0, state.clients.length - byFilter - state.ord.length) : 0;
 
   const parts = [
+    ...(state.sheetRestored ? [chip(1, 'planilha restaurada do navegador', 'accent')] : []),
     chip(view.length, `de ${nf(state.lastLines.length)} ${plural(state.lastLines.length, 'linha', 'linhas')} exibidas`),
     chip(state.clients.length, plural(state.clients.length, 'cliente', 'clientes')),
     chip(ok, plural(ok, 'linha lida', 'linhas lidas'))

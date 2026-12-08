@@ -2,6 +2,7 @@ export const NEG_DEFAULTS = { discMin: 20, discMax: 50, maxParcelas: 6 };
 
 export const state = {
   clients: [],
+  sheetRestored: false,
   sel: 0,
   lastLines: [],
   lastCols: 0,
@@ -36,6 +37,12 @@ export function getStorage(key, fallback = null) {
 export function setStorage(key, value) {
   try {
     localStorage.setItem(key, value);
+  } catch {}
+}
+
+export function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
   } catch {}
 }
 
