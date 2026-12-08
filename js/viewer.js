@@ -82,7 +82,7 @@ function renderViewer() {
 }
 
 const nf = (n) => n.toLocaleString('pt-BR');
-const chip = (n, label, cls = '') => `<span class="vchip${cls ? ` ${cls}` : ''}"><b>${nf(n)}</b> ${label}</span>`;
+const chip = (n, label, cls = '') => `<span class="vchip${cls ? ` ${cls}` : ''}"><b>${nf(n)}</b>${label}</span>`;
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 function updateViewerSummary() {
@@ -258,6 +258,12 @@ export function initViewer(onChange, onPick) {
     const open = $('vFilters').hidden;
     $('vFilters').hidden = !open;
     $('vFiltersToggle').setAttribute('aria-expanded', String(open));
+    renderViewer();
+  });
+  $('vFiltersClose').addEventListener('click', () => {
+    $('vFilters').hidden = true;
+    $('vFiltersToggle').setAttribute('aria-expanded', 'false');
+    $('vFiltersToggle').focus();
     renderViewer();
   });
   $('vFilterApply').addEventListener('click', applyFilterForm);
