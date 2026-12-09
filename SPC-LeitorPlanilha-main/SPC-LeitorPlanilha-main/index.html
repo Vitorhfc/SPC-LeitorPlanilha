@@ -101,31 +101,15 @@
       <div class="settings">
         <div class="field"><label class="lbl" for="agent">Atendente</label><input type="text" id="agent"
             autocomplete="off" placeholder="Seu nome"></div>
-        <details class="pop" id="settingsPop">
-          <summary class="icon-btn" title="Preferências e regras de negociação"
-            aria-label="Preferências e regras de negociação"><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
-            </svg></summary>
-          <div class="pop-body">
-            <h3>Preferências</h3>
-            <div class="toggles">
-              <label class="check" for="withNF"><input type="checkbox" id="withNF" checked> Mostrar nº da nota</label>
-              <label class="check" for="skipWorked"><input type="checkbox" id="skipWorked"> Pular clientes já
-                trabalhados</label>
-              <label class="check" for="keepSheet"><input type="checkbox" id="keepSheet"> Manter a planilha salva neste
-                navegador</label>
-            </div>
-            <h3>Regras de negociação</h3>
-            <div class="neg-settings" role="group" aria-label="Regras de negociação">
-              <div class="field"><label class="lbl" for="cfgDiscMin">Desc. mín. (%)</label><input type="number"
-                  id="cfgDiscMin" min="0" max="100" step="any" inputmode="decimal"></div>
-              <div class="field"><label class="lbl" for="cfgDiscMax">Desc. máx. (%)</label><input type="number"
-                  id="cfgDiscMax" min="0" max="100" step="any" inputmode="decimal"></div>
-              <div class="field"><label class="lbl" for="cfgMaxParc">Máx. parcelas</label><input type="number"
-                  id="cfgMaxParc" min="1" max="60" step="1" inputmode="numeric"></div>
-            </div>
-          </div>
-        </details>
+        <button type="button" class="icon-btn" id="btnSettings" data-dialog="settingsDlg" aria-haspopup="dialog"
+          title="Preferências e regras de negociação" aria-label="Preferências e regras de negociação"><svg
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+          </svg></button>
+        <button type="button" class="icon-btn" id="btnCounters" data-dialog="counterDlg" aria-haspopup="dialog"
+          title="Contadores" aria-label="Contadores"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+          </svg></button>
         <button type="button" class="icon-btn theme-btn" id="btnTheme" title="Alternar modo claro/escuro"
           aria-label="Alternar modo claro/escuro">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -168,57 +152,6 @@
           </details>
         </details>
 
-        <details class="panel collapsible" id="counterPanel" open>
-          <summary class="panel-h">
-            <h2>Contadores</h2>
-            <span class="doc">Salvos neste navegador</span>
-          </summary>
-          <div class="counters">
-            <div class="cnt" id="cntClients">
-              <button type="button" class="icon-btn pin-btn" data-pin="clients" title="Fixar na tela"
-                aria-label="Fixar contador de clientes na tela" aria-pressed="false"><svg viewBox="0 0 24 24"
-                  aria-hidden="true">
-                  <path d="M12 17v5" />
-                  <path
-                    d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
-                </svg></button>
-              <label class="check" for="useCounter"><input type="checkbox" id="useCounter"> Clientes trabalhados</label>
-              <p class="cnt-off" id="clientsOff">Desativado. Marque para começar a registrar.</p>
-              <div class="cnt-body" id="clientsBody" hidden>
-                <div class="cnt-val"><b id="counterVal">0</b><span>clientes contatados</span></div>
-                <div class="btns">
-                  <button type="button" class="btn sm" id="clientSub" aria-label="Remover um cliente">−1</button>
-                  <button type="button" class="btn sm" id="counterReset">Zerar</button>
-                  <button type="button" class="btn sm primary" id="clientAdd">+1 cliente</button>
-                </div>
-              </div>
-            </div>
-            <div class="cnt" id="cntCalls">
-              <button type="button" class="icon-btn pin-btn" data-pin="calls" title="Fixar na tela"
-                aria-label="Fixar contador de ligações na tela" aria-pressed="false"><svg viewBox="0 0 24 24"
-                  aria-hidden="true">
-                  <path d="M12 17v5" />
-                  <path
-                    d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
-                </svg></button>
-              <label class="check" for="useCalls"><input type="checkbox" id="useCalls"> Ligações</label>
-              <p class="cnt-off" id="callsOff">Desativado. Marque para começar a registrar.</p>
-              <div class="cnt-body" id="callsBody" hidden>
-                <div class="cnt-val"><b id="callsVal">0</b><span>ligações feitas</span></div>
-                <div class="btns">
-                  <button type="button" class="btn sm" id="callSub" aria-label="Remover uma ligação">−1</button>
-                  <button type="button" class="btn sm" id="callsReset">Zerar</button>
-                  <button type="button" class="btn sm primary" id="callAdd">+1 ligação</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="btns right mt-12"><button type="button" class="btn" id="resetAll"
-              title="Zera clientes e ligações. Use ao começar um novo dia.">Zerar tudo</button></div>
-          <p class="sub note mt-12">Cada “Próximo cliente” soma 1 cliente e 1 ligação (uma vez por cliente). Para nova
-            tentativa no mesmo cliente, use “+1 ligação”.</p>
-        </details>
-
         <details class="panel collapsible" id="clientsPanel" open>
           <summary class="panel-h">
             <h2>Clientes</h2>
@@ -252,6 +185,7 @@
             <button type="button" class="tab" role="tab" data-tab="roteiro" aria-selected="false">Roteiro</button>
             <button type="button" class="tab" role="tab" data-tab="registro" aria-selected="false">Registro</button>
           </div>
+          <p class="wb-name" id="wbName" hidden></p>
           <div class="cl-actions">
             <button type="button" class="btn js-prev">&larr; Anterior</button>
             <button type="button" class="btn primary js-next">Próximo cliente &rarr;</button>
@@ -281,7 +215,7 @@
                       role="status"></span></div>
                   <div class="inline">
                     <input type="text" id="ph" autocomplete="off">
-                    <button type="button" class="icon-btn" id="copyPhoneDdd" title="Copiar telefone com DDD"
+                    <button type="button" class="icon-btn ph-btn ph-ddd" id="copyPhoneDdd" title="Copiar telefone com DDD"
                       aria-label="Copiar telefone com DDD"><svg viewBox="0 0 24 24" aria-hidden="true">
                         <g transform="translate(4.8 4.8) scale(0.6)">
                           <path
@@ -289,12 +223,12 @@
                         </g>
                         <path d="M4 6c-1.5 3.5-1.5 8.5 0 12" />
                         <path d="M20 6c1.5 3.5 1.5 8.5 0 12" />
-                      </svg></button>
-                    <button type="button" class="icon-btn" id="copyPhone" title="Copiar telefone sem DDD"
+                      </svg><span class="ph-count" hidden></span></button>
+                    <button type="button" class="icon-btn ph-btn ph-local" id="copyPhone" title="Copiar telefone sem DDD"
                       aria-label="Copiar telefone sem DDD"><svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                           d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                      </svg></button>
+                      </svg><span class="ph-count" hidden></span></button>
                   </div>
                 </div>
               </div>
@@ -630,6 +564,179 @@
       </section>
     </div>
   </div>
+
+  <!-- Modal: Preferências -->
+  <dialog class="dlg" id="settingsDlg" aria-labelledby="settingsTitle">
+    <div class="dlg-card">
+      <header class="dlg-h">
+        <div class="dlg-title">
+          <span class="dlg-ico" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+            </svg></span>
+          <div>
+            <h2 id="settingsTitle">Preferências</h2>
+            <p class="dlg-sub">Ajustes do roteiro e regras de negociação.</p>
+          </div>
+        </div>
+        <button type="button" class="dlg-close" data-dialog-close aria-label="Fechar" title="Fechar (Esc)"><svg
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg></button>
+      </header>
+      <div class="dlg-body">
+        <section class="dlg-sec" aria-labelledby="prefGeral">
+          <h3 id="prefGeral">Geral</h3>
+          <div class="opt-list">
+            <label class="opt" for="withNF">
+              <input type="checkbox" id="withNF" checked>
+              <span class="opt-t">Mostrar nº da nota<small>Inclui o número da nota no roteiro.</small></span>
+            </label>
+            <label class="opt" for="skipWorked">
+              <input type="checkbox" id="skipWorked">
+              <span class="opt-t">Pular clientes já trabalhados<small>Ao avançar, ignora quem já foi
+                  atendido.</small></span>
+            </label>
+            <label class="opt" for="keepSheet">
+              <input type="checkbox" id="keepSheet">
+              <span class="opt-t">Manter a planilha salva neste navegador<small>A planilha continua aqui ao
+                  recarregar a página.</small></span>
+            </label>
+            <label class="opt" for="zeroDdd">
+              <input type="checkbox" id="zeroDdd">
+              <span class="opt-t">Zero antes do DDD<small>“Copiar com DDD” copia 041999999999 em vez de
+                  41999999999.</small></span>
+            </label>
+            <label class="opt" for="hidePaste">
+              <input type="checkbox" id="hidePaste" checked>
+              <span class="opt-t">Ocultar “Colar da planilha” ao importar<small>Só visual: o campo some quando a
+                  planilha vem de um arquivo importado.</small></span>
+            </label>
+          </div>
+        </section>
+        <section class="dlg-sec" aria-labelledby="prefNeg">
+          <h3 id="prefNeg">Regras de negociação</h3>
+          <div class="neg-settings" role="group" aria-label="Regras de negociação">
+            <div class="field"><label class="lbl" for="cfgDiscMin">Desc. mín. (%)</label><input type="number"
+                id="cfgDiscMin" min="0" max="100" step="any" inputmode="decimal"></div>
+            <div class="field"><label class="lbl" for="cfgDiscMax">Desc. máx. (%)</label><input type="number"
+                id="cfgDiscMax" min="0" max="100" step="any" inputmode="decimal"></div>
+            <div class="field"><label class="lbl" for="cfgMaxParc">Máx. parcelas</label><input type="number"
+                id="cfgMaxParc" min="1" max="60" step="1" inputmode="numeric"></div>
+          </div>
+        </section>
+      </div>
+      <footer class="dlg-f">
+        <button type="button" class="btn primary" data-dialog-close>Concluído</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Modal: Escolher aba da planilha -->
+  <dialog class="dlg" id="sheetDlg" aria-labelledby="sheetTitle">
+    <div class="dlg-card">
+      <header class="dlg-h">
+        <div class="dlg-title">
+          <span class="dlg-ico" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M3 5h18v14H3zM3 10h18M9 10v9" />
+            </svg></span>
+          <div>
+            <h2 id="sheetTitle">Escolha a aba</h2>
+            <p class="dlg-sub">Este arquivo tem várias abas. Qual delas deve ser lida?</p>
+          </div>
+        </div>
+        <button type="button" class="dlg-close" data-dialog-close aria-label="Fechar" title="Fechar (Esc)"><svg
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg></button>
+      </header>
+      <div class="dlg-body">
+        <section class="dlg-sec" aria-labelledby="sheetFileLbl">
+          <h3 id="sheetFileLbl">Arquivo</h3>
+          <p class="dlg-note sub" id="sheetFileName"></p>
+        </section>
+        <section class="dlg-sec" aria-labelledby="sheetListLbl">
+          <h3 id="sheetListLbl">Abas</h3>
+          <div class="opt-list" id="sheetList" role="radiogroup" aria-labelledby="sheetListLbl"></div>
+        </section>
+      </div>
+      <footer class="dlg-f">
+        <button type="button" class="btn" data-dialog-close>Cancelar</button>
+        <button type="button" class="btn primary" id="sheetOk">Importar esta aba</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Modal: Contadores -->
+  <dialog class="dlg dlg-wide" id="counterDlg" aria-labelledby="counterTitle">
+    <div class="dlg-card">
+      <header class="dlg-h">
+        <div class="dlg-title">
+          <span class="dlg-ico" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+            </svg></span>
+          <div>
+            <h2 id="counterTitle">Contadores</h2>
+            <p class="dlg-sub">Salvos neste navegador.</p>
+          </div>
+        </div>
+        <button type="button" class="dlg-close" data-dialog-close aria-label="Fechar" title="Fechar (Esc)"><svg
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg></button>
+      </header>
+      <div class="dlg-body">
+        <div class="counters">
+          <div class="cnt" id="cntClients">
+            <div class="cnt-top">
+              <label class="check" for="useCounter"><input type="checkbox" id="useCounter"> Clientes trabalhados</label>
+              <button type="button" class="pin-btn" data-pin="clients" title="Fixar na tela"
+                aria-label="Fixar contador de clientes na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 17v5" />
+                    <path
+                      d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                  </svg><span>Fixar</span></button>
+            </div>
+            <p class="cnt-off" id="clientsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="clientsBody" hidden>
+              <div class="cnt-val"><b id="counterVal">0</b><span>clientes contatados</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="clientSub" aria-label="Remover um cliente">−1</button>
+                <button type="button" class="btn sm" id="counterReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="clientAdd">+1 cliente</button>
+              </div>
+            </div>
+          </div>
+          <div class="cnt" id="cntCalls">
+            <div class="cnt-top">
+              <label class="check" for="useCalls"><input type="checkbox" id="useCalls"> Ligações</label>
+              <button type="button" class="pin-btn" data-pin="calls" title="Fixar na tela"
+                aria-label="Fixar contador de ligações na tela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 17v5" />
+                    <path
+                      d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                  </svg><span>Fixar</span></button>
+            </div>
+            <p class="cnt-off" id="callsOff">Desativado. Marque para começar a registrar.</p>
+            <div class="cnt-body" id="callsBody" hidden>
+              <div class="cnt-val"><b id="callsVal">0</b><span>ligações feitas</span></div>
+              <div class="btns">
+                <button type="button" class="btn sm" id="callSub" aria-label="Remover uma ligação">−1</button>
+                <button type="button" class="btn sm" id="callsReset">Zerar</button>
+                <button type="button" class="btn sm primary" id="callAdd">+1 ligação</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="sub note dlg-note">Cada “Próximo cliente” soma 1 cliente e 1 ligação (uma vez por cliente). Para nova
+          tentativa no mesmo cliente, use “+1 ligação”.</p>
+      </div>
+      <footer class="dlg-f">
+        <button type="button" class="btn" id="resetAll"
+          title="Zera clientes e ligações. Use ao começar um novo dia.">Zerar tudo</button>
+        <button type="button" class="btn primary" data-dialog-close>Concluído</button>
+      </footer>
+    </div>
+  </dialog>
 
   <div class="pins" id="pins" aria-label="Contadores fixados">
     <button type="button" class="bubble" data-bubble="clients" hidden title="Clientes contatados. Ir para os contadores"

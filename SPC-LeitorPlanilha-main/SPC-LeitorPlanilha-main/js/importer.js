@@ -1,4 +1,5 @@
 import { $ } from './utils.js';
+import { openDialog } from './dialogs.js';
 
 function decodeBuffer(buf) {
   let txt = new TextDecoder('utf-8').decode(buf);
@@ -98,19 +99,94 @@ function sheetToRows(ws) {
   return rows;
 }
 
-function pickSheet(wb) {
-  for (let i = 0; i < wb.SheetNames.length; i++) {
-    const ws = wb.Sheets[wb.SheetNames[i]];
-    if (!ws || !ws['!ref']) continue;
-    const rg = window.XLSX.utils.decode_range(ws['!ref']);
-    for (let r = rg.s.r; r <= Math.min(rg.e.r, rg.s.r + 20); r++) {
-      for (let c = rg.s.c; c <= rg.e.c; c++) {
-        const t = cellText(ws[window.XLSX.utils.encode_cell({ r, c })]).toUpperCase();
-        if (t === 'NOMESOCIAL' || t === 'VENCIMENTO') return wb.SheetNames[i];
-      }
+// Procura o cabeçalho do relatório (NOMESOCIAL ou VENCIMENTO) nas primeiras linhas da aba
+function isReportSheet(ws) {
+  if (!ws || !ws['!ref']) return false;
+  const rg = window.XLSX.utils.decode_range(ws['!ref']);
+  for (let r = rg.s.r; r <= Math.min(rg.e.r, rg.s.r + 20); r++) {
+    for (let c = rg.s.c; c <= rg.e.c; c++) {
+      const t = cellText(ws[window.XLSX.utils.encode_cell({ r, c })]).toUpperCase();
+      if (t === 'NOMESOCIAL' || t === 'VENCIMENTO') return true;
     }
   }
-  return wb.SheetNames[0];
+  return false;
+}
+
+// Abas que têm algum conteúdo, com a informação usada pelo seletor
+function listSheets(wb) {
+  return wb.SheetNames.map((name) => {
+    const ws = wb.Sheets[name];
+    const hasData = !!(ws && ws['!ref']);
+    const rg = hasData ? window.XLSX.utils.decode_range(ws['!ref']) : null;
+    return {
+      name,
+      hasData,
+      rows: hasData ? rg.e.r - rg.s.r + 1 : 0,
+      isReport: isReportSheet(ws)
+    };
+  }).filter((s) => s.hasData);
+}
+
+// Abre o modal de escolha de aba. Resolve com o nome da aba ou null se o usuário cancelar.
+function askSheet(fileName, sheets) {
+  return new Promise((resolve) => {
+    const dlg = $('sheetDlg');
+    const list = $('sheetList');
+    const btnOk = $('sheetOk');
+    $('sheetFileName').textContent = fileName;
+    list.replaceChildren();
+
+    // A sugerida é a primeira que parece o relatório; senão, a primeira aba
+    const suggested = (sheets.find((s) => s.isReport) || sheets[0]).name;
+
+    sheets.forEach((s, i) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.htmlFor = `sheetOpt${i}`;
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'sheetChoice';
+      input.id = `sheetOpt${i}`;
+      input.value = s.name;
+      input.checked = s.name === suggested;
+
+      const text = document.createElement('span');
+      text.className = 'opt-t';
+      text.append(s.name);
+      const small = document.createElement('small');
+      small.textContent = `${s.rows} ${s.rows === 1 ? 'linha' : 'linhas'}`;
+      text.append(small);
+
+      label.append(input, text);
+      if (s.isReport) {
+        const badge = document.createElement('span');
+        badge.className = 'opt-badge';
+        badge.textContent = 'Parece o relatório';
+        label.append(badge);
+      }
+      list.append(label);
+    });
+
+    let chosen = null;
+    const onOk = () => {
+      const sel = list.querySelector('input[name="sheetChoice"]:checked');
+      chosen = sel ? sel.value : null;
+      dlg.close();
+    };
+    // Fechar por Esc, X, "Cancelar" ou clique no fundo cai aqui com chosen = null
+    const onClose = () => {
+      btnOk.removeEventListener('click', onOk);
+      dlg.removeEventListener('close', onClose);
+      resolve(chosen);
+    };
+    btnOk.addEventListener('click', onOk);
+    dlg.addEventListener('close', onClose);
+
+    openDialog('sheetDlg');
+    const checked = list.querySelector('input:checked');
+    if (checked) checked.focus();
+  });
 }
 
 export function initImporter(onImported, onFail) {
@@ -124,7 +200,7 @@ export function initImporter(onImported, onFail) {
 
   function importFile(f) {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       let rows;
       let where = '';
       if (/\.(xlsx|xlsm|xls)$/i.test(f.name)) {
@@ -139,7 +215,22 @@ export function initImporter(onImported, onFail) {
           fail('Não consegui abrir esse arquivo Excel.');
           return;
         }
-        const picked = pickSheet(wb);
+
+        const sheets = listSheets(wb);
+        if (!sheets.length) {
+          fail('Esse arquivo não tem nenhuma aba com dados.');
+          return;
+        }
+
+        // Com mais de uma aba, quem escolhe é o usuário
+        let picked = sheets[0].name;
+        if (sheets.length > 1) {
+          picked = await askSheet(f.name, sheets);
+          if (!picked) {
+            $('status').textContent = 'Importação cancelada.';
+            return;
+          }
+        }
         rows = sheetToRows(wb.Sheets[picked]);
         where = ` (aba ${picked})`;
       } else {

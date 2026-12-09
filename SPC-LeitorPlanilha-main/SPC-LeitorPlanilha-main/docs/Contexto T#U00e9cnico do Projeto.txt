@@ -103,7 +103,7 @@ Como a aplicação roda sem bundler, o index.html importa apenas css/style.css, 
 4.2. Fluxo de Dados JavaScript (js/)
 Entrada de Dados (importer.js -> parser.js -> App.js):
 - O usuário cola linhas no #paste ou importa arquivo via #fileInput.
-- importer.js converte .xlsx (buscando abas com cabeçalho NOMESOCIAL ou VENCIMENTO) ou .csv em texto delimitado por \t (TSV) e injeta no #paste.
+- importer.js converte .xlsx (com várias abas, abre o modal #sheetDlg para o usuário escolher; a aba com cabeçalho NOMESOCIAL ou VENCIMENTO vem pré-selecionada) ou .csv em texto delimitado por \t (TSV) e injeta no #paste.
 - App.js (doParse) chama parseSheetText(), que identifica cabeçalhos dinamicamente, agrupa linhas pelo key do cliente, extrai valores monetários (titulo, juros, valor), datas e histórico pipe-delimited (1) ... | 2) ...).
 - parser.js também detecta GRUPO CLIENTE (ou um cabeçalho iniciado por "GRUPO") e preserva o valor em Client.group para os filtros avançados.
 
@@ -135,6 +135,9 @@ Todas as chaves usam o prefixo rc-:
 - rc-contador-on / rc-contador-n: estado e valor do contador de clientes
 - rc-ligacoes-on / rc-ligacoes-n: estado e valor do contador de ligações
 - rc-fixados: JSON { clients: boolean, calls: boolean }
+- rc-planilha-origem: 'import' | 'paste' (origem da planilha salva; com rc-ocultar-colar, decide se o painel #sheetPanel fica oculto)
+- rc-ocultar-colar: '1' | '0' (padrão '1') — oculta visualmente "Colar da planilha" quando os dados vieram de arquivo importado
+- rc-zero-ddd: '1' | '0' (padrão '0') — "Copiar com DDD" prefixa 0 ao número
 
 Filtros avançados não são persistidos no localStorage: state.filters e state.filterHidden existem apenas na sessão atual da página e são recalculados a partir da planilha carregada.
 

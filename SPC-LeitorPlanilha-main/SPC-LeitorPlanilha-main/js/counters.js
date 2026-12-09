@@ -1,4 +1,5 @@
 import { getStorage, setStorage, state } from './state.js';
+import { openDialog } from './dialogs.js';
 import { $ } from './utils.js';
 
 function renderPins(enabled) {
@@ -12,6 +13,7 @@ function renderPins(enabled) {
     const key = btn.dataset.pin;
     btn.disabled = !enabled[key];
     btn.setAttribute('aria-pressed', String(state.pinned[key]));
+    btn.querySelector('span').textContent = state.pinned[key] ? 'Fixado' : 'Fixar';
   });
 }
 
@@ -20,9 +22,7 @@ function savePins() {
 }
 
 function goToCounters() {
-  const panel = $('counterPanel');
-  panel.open = true;
-  panel.scrollIntoView({ block: 'start' });
+  openDialog('counterDlg');
 }
 
 export function saveCounter() {

@@ -1,0 +1,71 @@
+/* #region Modais centralizados (Preferências e Contadores) */
+.dlg {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0; background: transparent; color: var(--ink);
+  width: min(520px, calc(100vw - 24px)); max-width: none;
+  max-height: calc(100dvh - 24px); overflow: visible;
+}
+.dlg.dlg-wide { width: min(680px, calc(100vw - 24px)); }
+.dlg:not([open]) { display: none; }
+.dlg::backdrop {
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.dlg[open] { animation: dlg-in 0.16s ease-out; }
+.dlg[open]::backdrop { animation: dlg-fade 0.16s ease-out; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes dlg-fade { from { opacity: 0; } }
+body:has(dialog[open]) { overflow: hidden; }
+
+/* O cartão rola por dentro quando a janela é baixa; cabeçalho e rodapé ficam sempre visíveis */
+.dlg-card {
+  display: flex; flex-direction: column; max-height: calc(100dvh - 24px); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.dlg-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); }
+.dlg-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dlg-title h2 { font-size: 1.1rem; letter-spacing: -0.01em; }
+.dlg-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+.dlg-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.dlg-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.dlg-close { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.dlg-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dlg-close:hover { color: var(--late); background: var(--late-bg); border-color: color-mix(in srgb, var(--late) 35%, var(--line)); }
+
+.dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 22px; }
+.dlg-f { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 18px; background: var(--surface-2); border-top: 1px solid var(--line); }
+.dlg-f .btn { padding: 10px 16px; }
+
+.dlg-sec { display: flex; flex-direction: column; gap: 10px; }
+.dlg-sec h3 { margin: 0; font: 600 0.7rem/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dlg-note { margin: 0; max-width: none; line-height: 1.45; }
+
+/* Preferências: opções em linhas clicáveis */
+.opt-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; cursor: pointer; background: var(--surface); transition: background .15s; }
+.opt + .opt { border-top: 1px solid var(--line); }
+.opt:hover { background: var(--surface-2); }
+.opt:has(input:checked) { background: var(--accent-soft); }
+.opt input { margin-top: 2px; }
+.opt-t { display: flex; flex-direction: column; gap: 2px; font-size: 0.92rem; font-weight: 600; min-width: 0; }
+.opt-t small { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.opt:has(input:checked) .opt-t small { color: var(--fill-ink); }
+
+/* Regras de negociação: três campos lado a lado */
+.dlg .neg-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.dlg .neg-settings input { width: 100%; }
+
+/* Seletor de aba: selo "Parece o relatório" à direita da opção */
+.opt-badge { margin-left: auto; flex: none; align-self: center; padding: 3px 8px; font-size: 0.7rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 999px; white-space: nowrap; }
+.opt:has(input:checked) .opt-badge { background: var(--surface); }
+#sheetFileName { overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .dlg .neg-settings, .dlg .counters { grid-template-columns: minmax(0, 1fr); }
+  .dlg-h, .dlg-body, .dlg-f { padding-inline: 14px; }
+}
+@media (max-height: 520px) {
+  .dlg-body { padding-block: 12px; gap: 14px; }
+  .cnt-val b { font-size: 2.4rem; }
+}
+/* #endregion */

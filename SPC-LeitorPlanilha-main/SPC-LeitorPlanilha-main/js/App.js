@@ -1,5 +1,6 @@
 import { copyText, say } from './clipboard.js';
 import { initCounters, registerClientProgress } from './counters.js';
+import { openDialog } from './dialogs.js';
 import { renderHistory } from './history.js';
 import { initImporter } from './importer.js';
 import { initWelcome } from './welcome.js';
@@ -62,6 +63,9 @@ function renderClient() {
   empty.hidden = !!c;
   $('clientBody').hidden = !c;
   $('rotTab').hidden = !c;
+  $('wbName').hidden = !c;
+  $('wbName').textContent = c ? c.name : '';
+  $('wbName').title = c ? c.name : '';
   renderHistory();
 
   const hasNext = nextIndex() >= 0;
@@ -102,6 +106,7 @@ function renderClient() {
 function selectClient(i) {
   state.sel = i;
   state.histOpen = false;
+  resetPhoneClicks();
   computeOrder();
   refreshTime();
   resetContact();
@@ -203,11 +208,29 @@ function doParse() {
   syncFilterForm(filterStats);
   if (!state.clients.length) $('sheetPanel').open = true;
   persistSheet();
+  syncPastePanel();
   welcome.sync(state.clients.length);
 }
 
 const SHEET_KEY = 'rc-planilha';
 const KEEP_SHEET_KEY = 'rc-manter-planilha';
+const SHEET_SRC_KEY = 'rc-planilha-origem';
+const HIDE_PASTE_KEY = 'rc-ocultar-colar';
+const ZERO_DDD_KEY = 'rc-zero-ddd';
+
+// 'import' quando os dados vieram de um arquivo; 'paste' quando foram colados (ou não há dados).
+let sheetSource = 'paste';
+
+function setSheetSource(src) {
+  sheetSource = src;
+  if ($('keepSheet').checked) setStorage(SHEET_SRC_KEY, src);
+}
+
+// Puramente visual: o <textarea> continua existindo e sendo usado pelo importador.
+function syncPastePanel() {
+  const hide = $('hidePaste').checked && sheetSource === 'import' && state.clients.length > 0;
+  $('sheetPanel').hidden = hide;
+}
 
 // Grava (ou apaga) a planilha colada/importada no localStorage, conforme a opção das preferências.
 function persistSheet() {
@@ -215,10 +238,12 @@ function persistSheet() {
   const txt = $('paste').value;
   if (!txt.trim()) {
     removeStorage(SHEET_KEY);
+    removeStorage(SHEET_SRC_KEY);
     return;
   }
   try {
     localStorage.setItem(SHEET_KEY, txt);
+    setStorage(SHEET_SRC_KEY, sheetSource);
   } catch {
     $('status').textContent += ' · Planilha grande demais para salvar no navegador.';
   }
@@ -281,16 +306,17 @@ function initThemeAndCollapsibles() {
   });
 }
 
-function initSettingsPop() {
-  const pop = $('settingsPop');
-  document.addEventListener('click', (e) => {
-    if (pop.open && !pop.contains(e.target)) pop.open = false;
+function initDialogs() {
+  // Modais nativos (<dialog>): centralizados, com fundo escurecido, foco preso e Esc para fechar
+  document.querySelectorAll('[data-dialog]').forEach((btn) => {
+    btn.addEventListener('click', () => openDialog(btn.dataset.dialog));
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && pop.open) {
-      pop.open = false;
-      pop.querySelector('summary').focus();
-    }
+  document.querySelectorAll('dialog.dlg').forEach((dlg) => {
+    dlg.querySelectorAll('[data-dialog-close]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+    // Clique no fundo escurecido (fora do cartão) fecha
+    dlg.addEventListener('mousedown', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
   });
 }
 
@@ -342,17 +368,47 @@ function initSortControls() {
 }
 
 function phoneDigits() {
-  const d = $('ph').value.replace(/\D/g, '');
-  return d.length >= 12 && d.slice(0, 2) === '55' ? d.slice(2) : d;
+  let d = $('ph').value.replace(/\D/g, '');
+  if (d.length >= 12 && d.slice(0, 2) === '55') d = d.slice(2);
+  // Remove um zero de discagem que já venha na planilha, para o DDD ficar sempre nas 2 primeiras posições.
+  if (d.length >= 11 && d[0] === '0') d = d.slice(1);
+  return d;
+}
+
+// Contador de cliques nos botões de telefone (por cliente; zera ao trocar de cliente).
+const PHONE_BTNS = { ddd: 'copyPhoneDdd', local: 'copyPhone' };
+const phoneClicks = { ddd: 0, local: 0 };
+
+function bumpPhone(kind) {
+  phoneClicks[kind] += 1;
+  const btn = $(PHONE_BTNS[kind]);
+  const badge = btn.querySelector('.ph-count');
+  badge.textContent = phoneClicks[kind];
+  badge.hidden = false;
+  btn.classList.add('is-used');
+  // Reinicia a animação de "pulso" a cada clique
+  btn.classList.remove('is-hit');
+  void btn.offsetWidth;
+  btn.classList.add('is-hit');
+}
+
+function resetPhoneClicks() {
+  Object.keys(PHONE_BTNS).forEach((kind) => {
+    phoneClicks[kind] = 0;
+    const btn = $(PHONE_BTNS[kind]);
+    btn.classList.remove('is-used', 'is-hit');
+    btn.querySelector('.ph-count').hidden = true;
+  });
 }
 
 function bindEvents() {
-  $('paste').addEventListener('input', () =>
+  $('paste').addEventListener('input', () => {
+    setSheetSource('paste');
     withBusy(() => {
       doParse();
       collapseSheetIfLoaded();
-    })
-  );
+    });
+  });
   document.querySelector('.tabs').addEventListener('click', (e) => {
     const t = e.target.closest('.tab');
     if (t) setTab(t.dataset.tab);
@@ -361,6 +417,7 @@ function bindEvents() {
     const hadData = state.clients.length > 0;
     $('paste').value = '';
     $('clientSearch').value = '';
+    setSheetSource('paste');
     if (hadData) welcome.reopen();
     doParse();
     if (!hadData) $('paste').focus();
@@ -411,7 +468,17 @@ function bindEvents() {
     const on = $('keepSheet').checked;
     setStorage(KEEP_SHEET_KEY, on ? '1' : '0');
     if (on) persistSheet();
-    else removeStorage(SHEET_KEY);
+    else {
+      removeStorage(SHEET_KEY);
+      removeStorage(SHEET_SRC_KEY);
+    }
+  });
+
+  $('zeroDdd').addEventListener('change', () => setStorage(ZERO_DDD_KEY, $('zeroDdd').checked ? '1' : '0'));
+
+  $('hidePaste').addEventListener('change', () => {
+    setStorage(HIDE_PASTE_KEY, $('hidePaste').checked ? '1' : '0');
+    syncPastePanel();
   });
 
   $('agent').addEventListener('input', () => {
@@ -428,7 +495,9 @@ function bindEvents() {
       say('Telefone vazio.', 'phoneMsg');
       return;
     }
-    copyText(d, 'Com DDD', 'phoneMsg');
+    const withZero = $('zeroDdd').checked && d.length >= 10 ? `0${d}` : d;
+    copyText(withZero, 'Com DDD', 'phoneMsg');
+    bumpPhone('ddd');
   });
 
   $('copyPhone').addEventListener('click', () => {
@@ -438,6 +507,7 @@ function bindEvents() {
       return;
     }
     copyText(d.length >= 10 ? d.slice(2) : d, 'Sem DDD', 'phoneMsg');
+    bumpPhone('local');
   });
 
   document.addEventListener('click', (e) => {
@@ -448,15 +518,20 @@ function bindEvents() {
 
 function init() {
   initThemeAndCollapsibles();
-  initSettingsPop();
+  initDialogs();
   initSortControls();
 
   const savedAgent = getStorage('rc-agente');
   if (savedAgent) $('agent').value = savedAgent;
   $('skipWorked').checked = getStorage('rc-pular-trabalhados') === '1';
   $('keepSheet').checked = getStorage(KEEP_SHEET_KEY) === '1';
+  $('zeroDdd').checked = getStorage(ZERO_DDD_KEY) === '1';
+  $('hidePaste').checked = getStorage(HIDE_PASTE_KEY, '1') === '1';
   const savedSheet = $('keepSheet').checked ? getStorage(SHEET_KEY) : null;
-  if (savedSheet) $('paste').value = savedSheet;
+  if (savedSheet) {
+    $('paste').value = savedSheet;
+    sheetSource = getStorage(SHEET_SRC_KEY) === 'import' ? 'import' : 'paste';
+  }
 
   initRecords(() => setTab('registro'));
   initRequests();
@@ -469,6 +544,8 @@ function init() {
   welcome = initWelcome({
     onFile: (f) => importer.importFile(f),
     onPaste: () => {
+      setSheetSource('paste');
+      syncPastePanel();
       $('sheetPanel').open = true;
       $('paste').focus();
     }
@@ -476,6 +553,7 @@ function init() {
 
   importer = initImporter((tsv, fileName, where) => {
     $('paste').value = tsv;
+    setSheetSource('import');
     state.clients = [];
     state.sel = 0;
     $('clientSearch').value = '';

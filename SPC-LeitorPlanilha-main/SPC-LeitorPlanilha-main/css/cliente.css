@@ -54,3 +54,27 @@
   .cl-head #cPos { margin-left: 0; }
 }
 /* #endregion */
+
+/* #region Botões de copiar telefone (azul = com DDD, roxo = sem DDD) */
+.ph-btn { --ph: #1D63D8; --ph-soft: #E3EDFC; position: relative; color: var(--ph); border-color: color-mix(in srgb, var(--ph) 45%, var(--line)); }
+.ph-btn.ph-local { --ph: #7B3FD1; --ph-soft: #EFE6FB; }
+:root[data-theme="dark"] .ph-btn { --ph: #7FAEFF; --ph-soft: #18284A; }
+:root[data-theme="dark"] .ph-btn.ph-local { --ph: #C29BFF; --ph-soft: #2C1F48; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ph-btn { --ph: #7FAEFF; --ph-soft: #18284A; }
+  :root:not([data-theme="light"]) .ph-btn.ph-local { --ph: #C29BFF; --ph-soft: #2C1F48; }
+}
+.ph-btn:hover { color: var(--ph); border-color: var(--ph); }
+/* Já clicado para este cliente: fica preenchido */
+.ph-btn.is-used { background: var(--ph-soft); border-color: var(--ph); }
+.ph-btn.is-hit { animation: ph-pulse 0.45s ease-out; }
+@keyframes ph-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph) 55%, transparent); }
+  100% { box-shadow: 0 0 0 7px transparent; }
+}
+/* Contadorzinho de cliques */
+.ph-count { position: absolute; top: -7px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; font: 700 0.66rem/1 var(--font-body); color: #fff; background: var(--ph); border: 2px solid var(--surface); border-radius: 99px; pointer-events: none; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .ph-count { color: #0D1719; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ph-count { color: #0D1719; } }
+@media (prefers-reduced-motion: reduce) { .ph-btn.is-hit { animation: none; } }
+/* #endregion */

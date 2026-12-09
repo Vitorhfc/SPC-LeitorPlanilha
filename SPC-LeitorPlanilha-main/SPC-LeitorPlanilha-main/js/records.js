@@ -1,4 +1,4 @@
-import { copyText } from './clipboard.js';
+import { copyQuiet, copyText } from './clipboard.js';
 import { getLastContact } from './history.js';
 import { resetRequestForms } from './requests.js';
 import { state } from './state.js';
@@ -64,7 +64,16 @@ export function generateRecords() {
 
   $('internalOutput').value = internal;
   $('externalOutput').value = external;
-  $('recordStatus').textContent = `${selected.length} ${selected.length === 1 ? 'linha externa gerada' : 'linhas externas geradas'} e 1 registro interno. Copie cada bloco e cole na primeira célula da respectiva área da planilha.`;
+  const summary = `${selected.length} ${selected.length === 1 ? 'linha externa gerada' : 'linhas externas geradas'} e 1 registro interno.`;
+  $('recordStatus').textContent = `${summary} Copie cada bloco e cole na primeira célula da respectiva área da planilha.`;
+
+  // O controle interno (#externalOutput, labels invertidos) já vai direto para a área de transferência.
+  copyQuiet(external).then((ok) => {
+    if ($('externalOutput').value !== external) return;
+    $('recordStatus').textContent = ok
+      ? `${summary} Controle interno já copiado: é só colar. As linhas externas use o botão abaixo.`
+      : `${summary} Não foi possível copiar o controle interno automaticamente; use o botão “Copiar registro interno”.`;
+  });
 }
 
 function matchTreatment(treat) {

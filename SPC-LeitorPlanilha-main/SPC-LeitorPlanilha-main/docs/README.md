@@ -99,7 +99,7 @@ O parser foi preparado para reconhecer linhas que contenham:
 - E-mail e telefone;
 - Historico de contatos, quando presente.
 
-Ao importar Excel, a aplicacao procura uma aba que contenha `NOMESOCIAL` ou `VENCIMENTO`. Caso nao encontre, usa a primeira aba do arquivo.
+Ao importar Excel com mais de uma aba com dados, a aplicacao abre um modal para o usuario escolher qual aba ler. A aba que contem `NOMESOCIAL` ou `VENCIMENTO` vem pre-selecionada e marcada como "Parece o relatorio"; se nenhuma tiver, a primeira aba vem pre-selecionada. Com uma unica aba, importa direto. Cancelar o modal cancela a importacao.
 
 Para arquivos CSV, TSV e TXT, o sistema tenta detectar automaticamente o separador e tambem aceita texto separado por tabs.
 
