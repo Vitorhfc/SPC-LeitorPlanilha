@@ -1,0 +1,118 @@
+/* #region Aba Roteiro: três grupos (Pedido ao setor > Simulador > Roteiro) */
+.main { container: main / inline-size; }
+.rot { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rot-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
+
+/* Cabeçalho comum dos grupos */
+.group { padding: 0; overflow: hidden; }
+.group-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-width: 0; }
+.g-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.g-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.g-tt { flex: 1 1 auto; min-width: 0; }
+.g-tt h2 { font-size: 1.05rem; }
+.g-sub { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.35; color: var(--muted); }
+.group-body { padding: 4px 16px 16px; min-width: 0; }
+.group > .group-h + * { border-top: 1px solid var(--line); }
+.req-panel > .group-h { border-bottom: 1px solid var(--line); }
+.req-panel > .group-h + * { border-top: 0; }
+.req-panel > :not(.group-h) { margin-inline: 16px; }
+.req-panel > .req-types { margin-top: 14px; }
+.chip.fixed { flex: none; background: var(--accent-soft); color: var(--fill-ink); }
+
+/* Grupos que ocultam/exibem: botão textual explícito no lado direito */
+details.group > summary.group-h { margin-bottom: 0; }
+details.group[open] > summary.group-h { margin-bottom: 0; }
+details.group > summary.group-h::before { display: none; }
+details.group > summary.group-h:hover { background: var(--surface-2); }
+.g-toggle { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); font: 600 0.78rem/1 var(--font-body); color: var(--muted); }
+.g-toggle::before { content: "Ocultar"; }
+.g-toggle::after { content: ""; width: 6px; height: 6px; margin-top: 3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg); transition: transform 0.15s ease; }
+details.group:not([open]) .g-toggle::before { content: "Exibir"; }
+details.group:not([open]) .g-toggle::after { transform: rotate(45deg); margin-top: 0; }
+details.group > summary.group-h:hover .g-toggle { border-color: var(--accent); color: var(--accent); }
+details.group:not([open]) > summary.group-h .g-sub { display: none; }
+
+/* Pedido ao setor: seleção do tipo */
+.req-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.req-type { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 56px; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.req-type b { font: 600 0.9rem/1.2 var(--font-body); overflow-wrap: anywhere; }
+.req-type small { font-size: 0.74rem; line-height: 1.25; color: var(--muted); }
+.req-type:hover { border-color: var(--accent); }
+.req-type[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.req-type[aria-pressed="true"] small { color: inherit; opacity: 0.85; }
+.req-panel .request-form { margin-top: 14px; padding: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; }
+.req-panel .request-form h3 { margin-bottom: 0; }
+.req-panel .request-form .fields.auto { margin-bottom: 14px; }
+.req-panel .request-form > .btn { width: 100%; padding: 12px 14px; font-size: 0.9rem; }
+.req-panel .preview { margin-top: 14px; }
+.req-panel .copy-msg:empty { display: none; }
+
+/* Simulador */
+.tool-panel .group-body { padding-top: 14px; }
+.tool-panel .sim-ctrl { grid-template-columns: minmax(0, 1fr); margin: 14px 0; padding: 14px 0; border-block: 1px dashed var(--line); }
+.tool-panel .sim-card b { font-size: 1.05rem; }
+.tool-panel .sim-card.hi { grid-column: 1 / -1; }
+.tool-panel .sim-card.hi b { font-size: 1.4rem; }
+.tool-panel .sim-row input[type="number"] { width: 5rem; }
+.tool-panel .sim-row input[type="range"] { height: 32px; }
+
+/* Roteiro de ligação */
+.script-bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 0 -16px 8px; padding: 10px 16px; background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+#scriptBody { max-width: 90ch; }
+#scriptBody .blk { padding-top: 16px; margin-top: 16px; }
+#scriptBody .blk > h3 { font-size: 0.98rem; color: var(--accent); }
+.group .tips { margin-top: 18px; }
+
+/* Telas largas: Pedido ao setor e Simulador lado a lado (se o simulador estiver oculto, vira linha única) */
+@container main (min-width: 980px) {
+  .rot-top { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
+  .rot-top:has(#simPanel:not([open])) { grid-template-columns: minmax(0, 1fr); }
+  .tool-panel { position: sticky; top: 76px; }
+}
+
+/* Tablets e celulares */
+@media (max-width: 760px) {
+  .group-h { padding: 12px; gap: 10px; }
+  .group-body { padding: 4px 12px 14px; }
+  .req-panel > :not(.group-h) { margin-inline: 12px; }
+  .script-bar { margin-inline: -12px; padding-inline: 12px; }
+  .chip.fixed { display: none; }
+}
+@media (max-width: 560px) {
+  .g-ico { width: 34px; height: 34px; }
+  .g-sub { display: none; }
+  .req-types { grid-template-columns: minmax(0, 1fr); }
+  .req-type { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+  .script-bar { top: 56px; }
+  .script-bar .btn { flex: 1 1 0; padding-block: 12px; }
+  .g-toggle { padding-inline: 10px; min-height: 36px; }
+  .line { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+/* #endregion */
+
+/* Garante o padding zerado dos grupos mesmo com regras de telas médias */
+.main .panel.group { padding: 0; }
+.main .panel.group.req-panel { padding-bottom: 16px; }
+.tool-panel .sim-card { background: var(--surface-2); }
+.tool-panel .sim-card.hi { background: var(--accent-soft); }
+
+/* #region Roteiro: grids alinhados (simulador e formulários de pedido) */
+.req-panel, .tool-panel { container-type: inline-size; }
+
+.tool-panel .sim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool-panel .sim-grid + .sim-ctrl + .sim-grid .sim-card.hi { grid-column: 1 / -1; }
+.tool-panel .sim-card span { line-height: 1.25; }
+
+.req-panel .request-form .fields.auto { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.req-panel .field-hint:empty { display: none; }
+
+@container (min-width: 520px) {
+  .tool-panel .sim-ctrl { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; }
+}
+@container (max-width: 359px) {
+  .tool-panel .sim-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 459px) {
+  .req-panel .request-form .fields.auto { grid-template-columns: minmax(0, 1fr); }
+}
+/* #endregion */
