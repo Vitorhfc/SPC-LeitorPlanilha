@@ -47,3 +47,14 @@ export function copyText(text, label, target = 'copyMsg') {
     fail();
   }
 }
+
+// Copia sem mostrar mensagem própria; resolve true/false para o chamador montar o aviso.
+export function copyQuiet(text) {
+  const viaFallback = () => Promise.resolve(fallbackCopy(text));
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true, viaFallback);
+    }
+  } catch {}
+  return viaFallback();
+}

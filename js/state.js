@@ -81,3 +81,52 @@ export function clampPct(p) {
 export function resetSim() {
   state.sim = { key: null, discOn: false, discPct: state.negotiation.discMin, parcelas: 1, touched: false };
 }
+
+/* #region Integração opcional com Google Apps Script (planilha Relatório) */
+export const SHEETS_URL_KEY = 'rc-sheets-url';
+export const SHEETS_AUTO_KEY = 'rc-sheets-auto';
+export const SHEETS_TOKEN_KEY = 'rc-sheets-token';
+
+// Aceita apenas links https do domínio script.google.com com algum caminho (ex.: /macros/s/.../exec).
+export function isValidSheetsUrl(value) {
+  try {
+    const u = new URL(String(value ?? '').trim());
+    return u.protocol === 'https:' && u.hostname === 'script.google.com' && u.pathname.length > 1;
+  } catch {
+    return false;
+  }
+}
+
+export function getSheetsUrl() {
+  return getStorage(SHEETS_URL_KEY, '').trim();
+}
+
+// Sem link válido salvo a integração fica desligada e nenhum envio de rede acontece.
+export function hasSheetsSync() {
+  return isValidSheetsUrl(getSheetsUrl());
+}
+
+// Envio automático ao gerar os registros (padrão: ligado).
+export function sheetsAutoEnabled() {
+  return getStorage(SHEETS_AUTO_KEY, '1') !== '0';
+}
+
+// Token opcional, enviado no corpo do POST para o Apps Script conferir (vazio = não envia).
+export function getSheetsToken() {
+  return getStorage(SHEETS_TOKEN_KEY, '').trim();
+}
+
+export function saveSheetsSync(url, auto, token = '') {
+  setStorage(SHEETS_URL_KEY, String(url).trim());
+  setStorage(SHEETS_AUTO_KEY, auto ? '1' : '0');
+  const t = String(token).trim();
+  if (t) setStorage(SHEETS_TOKEN_KEY, t);
+  else removeStorage(SHEETS_TOKEN_KEY);
+}
+
+// Remover a integração apaga também o token (segredo não deve ficar para trás).
+export function clearSheetsSync() {
+  removeStorage(SHEETS_URL_KEY);
+  removeStorage(SHEETS_TOKEN_KEY);
+}
+/* #endregion */

@@ -71,14 +71,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 @media (min-width: 1000px) {
   .layout { grid-template-columns: clamp(320px, 26vw, 360px) minmax(0, 1fr); align-items: start; }
 }
-/* Telas estreitas: ordem natural de uso (importar > clientes > atendimento > contadores) */
+/* Telas estreitas: ordem natural de uso (importar > clientes > atendimento) */
 @media (max-width: 999px) {
   .layout { display: flex; flex-direction: column; }
   .side { display: contents; }
-  .sheet-top { order: -3; }
-  #sheetPanel { order: -2; }
+  .sheet-top { order: -4; }
+  #sheetPanel { order: -3; }
   #clientsPanel { order: -1; }
   .main { order: 0; }
-  #counterPanel { order: 1; }
 }
 /* #endregion */
